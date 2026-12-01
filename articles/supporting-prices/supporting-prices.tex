@@ -11,10 +11,9 @@
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-% Lean sources: the merged results at a fixed commit of matheconlib's main branch, the cap at a
-% fixed commit of the branch of pull request #382 (fork mycaule/matheconlib, emissions-cap).
-\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/ef14f2832e6c35c1d0ba52d7552560be979e982d}
-\newcommand{\capurl}{https://github.com/mycaule/matheconlib/blob/b907b42ae25f951e46c7114d2555f6b89c62b999}
+% Lean sources: the merged results (#359, #382) at a fixed commit of matheconlib's main branch.
+\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/2db1c9f5b5133ffb36a2e162fa0147621052ebdd}
+\newcommand{\capurl}{\mainurl}
 \newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PG}[2]{\href{\mainurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
@@ -23,11 +22,11 @@
 \newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 % Permits: fixed commit of the branch of pull request #383 (fork mycaule/matheconlib, permits).
-\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/1487d880d34a295bf16960ae33790fe3d0f016f1}
+\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/5e7aa68a92f59827130dfb4a2831f6689877784b}
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 % Joint caps: fixed commit of the branch of pull request #388 (fork mycaule/matheconlib, joint-caps).
-\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/fc976466aa107ba612c564ccc3c47298ee0de0e2}
+\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/2e4d96f6f6333c0d0dccf9d1ce1d30f4af517936}
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
@@ -73,25 +72,20 @@ is covered. Every statement below has a Lean counterpart, named in
 the text.
 \end{abstract}
 
-\paragraph{Lean code.} The supporting-price theorem and Pigou's rule are merged in matheconlib
-(pull request \#359): \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{Competition/SupportingPrice.lean}},
-\href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Competition/Pigou.lean}} and their
-examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/ef14f2832e6c35c1d0ba52d7552560be979e982d}{\texttt{ef14f28}} of the main branch.
-The cap is in review (pull request \#382), on the branch
-\href{https://github.com/mycaule/matheconlib/tree/emissions-cap}{\texttt{mycaule/emissions-cap}}:
-\href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and
-\href{\capurl/MathEconLibExamples/Competition/Cap.lean}{its examples}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/b907b42ae25f951e46c7114d2555f6b89c62b999}{\texttt{b907b42}}.
+\paragraph{Lean code.} The supporting-price theorem and Pigou's rule (pull request \#359) and the
+cap (pull request \#382) are merged in matheconlib:
+\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{Competition/SupportingPrice.lean}},
+\href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Competition/Pigou.lean}},
+\href{\mainurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and their
+examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/2db1c9f5b5133ffb36a2e162fa0147621052ebdd}{\texttt{2db1c9f}} of the main branch.
 The permit market is in review (pull request \#383), on the branch
-\href{https://github.com/mycaule/matheconlib/tree/permits}{\texttt{mycaule/permits}}, stacked on
-the cap: \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}}
+\href{https://github.com/mycaule/matheconlib/tree/permits}{\texttt{mycaule/permits}}: \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}}
 and \href{\permurl/MathEconLibExamples/Competition/Permits.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/1487d880d34a295bf16960ae33790fe3d0f016f1}{\texttt{1487d88}}.
+\href{https://github.com/mycaule/matheconlib/commit/5e7aa68a92f59827130dfb4a2831f6689877784b}{\texttt{5e7aa68}}.
 Finitely many caps are in a draft pull request (\#388), on the branch
-\href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}, also
-stacked on the cap: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
+\href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
 and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/fc976466aa107ba612c564ccc3c47298ee0de0e2}{\texttt{fc97646}}. The existence
+\href{https://github.com/mycaule/matheconlib/commit/2e4d96f6f6333c0d0dccf9d1ce1d30f4af517936}{\texttt{2e4d96f}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -144,7 +138,7 @@ Adding the hypothesis $D(\agg a)+p(\agg a')-p(\agg a)\le D(\agg a')$, the terms 
 we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
 \end{proof}
 
-\begin{theorem}[Supporting price, \SPm{109}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
+\begin{theorem}[Supporting price, \SPm{123}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
 Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
 profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
 \end{theorem}
@@ -155,7 +149,7 @@ Lemma~\ref{lem:cmp} applies.
 \end{proof}
 
 In Lean the theorem is proved this way, by one call to the lemma
-(\SPb{123}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse} in \#382), and the cap
+(\SPb{123}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse}), and the cap
 theorem of Section~\ref{sec:cap} calls the same lemma: the summation of the firms' inequalities
 and the cancellation of the price terms are written once.
 
@@ -253,9 +247,9 @@ explicit.
 
 Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
 pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
-A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{56}{capFeasibleProfiles}), and
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{57}{capFeasibleProfiles}), and
 it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
-has more welfare (\CAP{60}{capWelfareMaximizers}).
+has more welfare (\CAP{61}{capWelfareMaximizers}).
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
 capped quantity, the price of a permit. Cap charges are signed transfers: the charge
@@ -263,8 +257,8 @@ $\lambda L(\agg a)$ can be negative even at a positive price $\lambda$, since $L
 negative values. Welfare is total benefit minus damage, and the model leaves the recipient and
 use of transfers open.
 
-\begin{theorem}[Supporting price under a cap]\label{th:cap}\inreview{382}
-(Lean: \CAP{78}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+\begin{theorem}[Supporting price under a cap]\label{th:cap}
+(Lean: \CAP{79}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
 \item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
@@ -474,11 +468,11 @@ so it is a net demand for permits; an application in which it means gross permit
 nonnegative use on each firm's feasible menu. Theorem~\ref{th:cap} gives the sufficiency half of
 the result once the market equilibrium is defined.
 
-\begin{definition}[Permit equilibrium, \PM{58}{IsPermitEquilibrium}]\inreview{383}
+\begin{definition}[Permit equilibrium, \PM{55}{IsPermitEquilibrium}]\inreview{383}
 A profile $a$ is a \emph{permit equilibrium} for the cap $L(\agg a)\le b$ at the price $\lambda$
 when every firm responds to $\lambda L$, the price is nonnegative, $\lambda\ge 0$, the cap is met,
 $L(\agg a)\le b$, and the market clears with complementary slackness,
-$\lambda\,(L(\agg a)-b)=0$. Equivalently (\PM{66}{isPermitEquilibrium\_iff}), the last condition
+$\lambda\,(L(\agg a)-b)=0$. Equivalently (\PM{63}{isPermitEquilibrium\_iff}), the last condition
 reads $\lambda=0$ or $L(\agg a)=b$: either the permits are all used, or they are free and some may
 go unused.
 \end{definition}
@@ -489,7 +483,7 @@ go unused.
   $\lambda L$ (the first field of the definition).
 \item A profile of responses to a tax $\tau L$ with $\tau\ge 0$ is a permit equilibrium for the
   cap set at its own realized total, $b=L(\agg a)$, at the price $\lambda=\tau$
-  (\PM{74}{IsPriceResponse.\allowbreak isPermitEquilibrium\_at\_aggregate}).
+  (\PM{71}{IsPriceResponse.\allowbreak isPermitEquilibrium\_at\_aggregate}).
 \end{enumerate}
 \end{proposition}
 
@@ -504,8 +498,8 @@ is a permit equilibrium only if it also meets $b$ and complementary slackness. T
 price and lets the quantity follow; the cap fixes an upper bound on the quantity and lets the
 market find the price. At a zero permit price, emissions can be below the cap.
 
-\begin{theorem}[Montgomery, least cost, \PM{86}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}
-A permit equilibrium is cap-feasible (\PM{79}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles})
+\begin{theorem}[Montgomery, least cost, \PM{83}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}
+A permit equilibrium is cap-feasible (\PM{76}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles})
 and maximizes total benefit $\sum_i b_i(a_i)$ among the cap-feasible profiles. This holds whatever
 the damage $D$.
 \end{theorem}
@@ -523,7 +517,7 @@ $\sum_i\bigl(b_i(a^0_i)-b_i(a_i)\bigr)$; the baseline does not depend on $a$, so
 benefit and minimizing total abatement cost among the profiles meeting the cap are the same
 problem. Initial allocations of permits do not appear, because permit payments are transfers.
 
-\begin{corollary}[\PM{99}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]
+\begin{corollary}[\PM{96}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]
 If the damage $D$ is constant, a permit equilibrium is welfare maximizing under the cap.
 \end{corollary}
 
