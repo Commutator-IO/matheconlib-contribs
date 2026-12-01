@@ -25,7 +25,7 @@
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 % Joint caps: fixed commit of the branch of pull request #388 (fork mycaule/matheconlib, joint-caps).
-\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/4dc9b2e63903d8c1973bcbd7add9f4b45448d240}
+\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/0ae7c6bbd8102aebce209406b5f823332c3b5956}
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
@@ -82,7 +82,7 @@ examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/e4f9
 Finitely many caps are in review (pull request \#388), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
 and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/4dc9b2e63903d8c1973bcbd7add9f4b45448d240}{\texttt{4dc9b2e}}. The existence
+\href{https://github.com/mycaule/matheconlib/commit/0ae7c6bbd8102aebce209406b5f823332c3b5956}{\texttt{0ae7c6b}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -431,10 +431,10 @@ slackness holds on both links, in its two forms. Theorem~\ref{th:jointcaps} give
 maximization among the flows meeting both capacities (Figure~\ref{fig:network}).
 
 \begin{sloppypar}
-A second check prices both links (\JCX{133}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}).
+A second check prices both links (\JCX{134}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}).
 At the link prices $(1/2,1)$ route~$0$ pays $3/2$ and route~$1$ pays $1/2$ per unit of flow
 (\JCX{109}{tightLinkPrice\_\allowbreak contribution}), so the operators choose the flows $(1/2,3/2)$. With
-capacities $(2,1/2)$ both links are used to capacity (\JCX{127}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}),
+capacities $(2,1/2)$ both links are used to capacity (\JCX{128}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}),
 both terms of the combined charge are positive, and the theorem again gives welfare maximization.
 \end{sloppypar}
 \end{example}
