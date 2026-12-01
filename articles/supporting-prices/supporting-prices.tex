@@ -11,8 +11,8 @@
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-% Lean sources: the merged results (#359, #382) at a fixed commit of matheconlib's main branch.
-\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/2db1c9f5b5133ffb36a2e162fa0147621052ebdd}
+% Lean sources: the merged results (#359, #382, #383) at a fixed commit of matheconlib's main branch.
+\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/e4f975fbed979ebb06e052965fa03d562b24385d}
 \newcommand{\capurl}{\mainurl}
 \newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
@@ -21,12 +21,11 @@
 \newcommand{\EXS}[2]{\href{\mainurl/MathEconLibExamples/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
-% Permits: fixed commit of the branch of pull request #383 (fork mycaule/matheconlib, permits).
-\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/5e7aa68a92f59827130dfb4a2831f6689877784b}
+\newcommand{\permurl}{\mainurl}
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 % Joint caps: fixed commit of the branch of pull request #388 (fork mycaule/matheconlib, joint-caps).
-\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/2e4d96f6f6333c0d0dccf9d1ce1d30f4af517936}
+\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/4dc9b2e63903d8c1973bcbd7add9f4b45448d240}
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
@@ -72,25 +71,24 @@ is covered. Every statement below has a Lean counterpart, named in
 the text.
 \end{abstract}
 
-\paragraph{Lean code.} The supporting-price theorem and Pigou's rule (pull request \#359) and the
-cap (pull request \#382) are merged in matheconlib:
+\begin{sloppypar}
+\paragraph{Lean code.} The supporting-price theorem and Pigou's rule (pull request \#359), the
+cap (\#382) and the permit market (\#383) are merged in matheconlib:
 \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{Competition/SupportingPrice.lean}},
 \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Competition/Pigou.lean}},
-\href{\mainurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and their
-examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/2db1c9f5b5133ffb36a2e162fa0147621052ebdd}{\texttt{2db1c9f}} of the main branch.
-The permit market is in review (pull request \#383), on the branch
-\href{https://github.com/mycaule/matheconlib/tree/permits}{\texttt{mycaule/permits}}: \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}}
-and \href{\permurl/MathEconLibExamples/Competition/Permits.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/5e7aa68a92f59827130dfb4a2831f6689877784b}{\texttt{5e7aa68}}.
-Finitely many caps are in a draft pull request (\#388), on the branch
+\href{\mainurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}},
+\href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}} and their
+examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/e4f975fbed979ebb06e052965fa03d562b24385d}{\texttt{e4f975f}} of the main branch.
+Finitely many caps are in review (pull request \#388), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
 and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/2e4d96f6f6333c0d0dccf9d1ce1d30f4af517936}{\texttt{2e4d96f}}. The existence
+\href{https://github.com/mycaule/matheconlib/commit/4dc9b2e63903d8c1973bcbd7add9f4b45448d240}{\texttt{4dc9b2e}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
 Each Lean name below links to its declaration.
+\end{sloppypar}
 
 \section{Setting}
 
@@ -109,9 +107,9 @@ between firms and the public budget: they cancel in welfare, which is why $W$ su
 but not the payments.
 
 A \emph{price} is a linear form $p:E\to\R$. Firm $i$ \emph{responds} to $p$ at $a_i$ when $a_i\in F_i$
-and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \SPm{81}{IsPriceResponse}). A profile
+and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \SPm{84}{IsPriceResponse}). A profile
 is \emph{welfare maximizing} when it is feasible and $W(a')\le W(a)$ for every feasible $a'$
-(\SPm{76}{welfareMaximizers}). Feasibility is part of the definition on purpose. In Lean, the
+(\SPm{79}{welfareMaximizers}). Feasibility is part of the definition on purpose. In Lean, the
 statement \lean{IsMaxOn W F a} says that no point of $F$ does better than $a$, but not that $a$
 belongs to $F$; an early draft of the formalization missed this.
 
@@ -123,7 +121,7 @@ through $(z,D(z))$ with linear part $p$.
 
 \section{The supporting-price theorem}
 
-\begin{lemma}[Pointwise comparison, \SPb{110}{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
+\begin{lemma}[Pointwise comparison, \SPb{113}{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
 Let $a$ be a profile of responses to $p$ and $a'$ a feasible profile. If
 $D(\agg a)+p(\agg a'-\agg a)\le D(\agg a')$, then $W(a')\le W(a)$.
 \end{lemma}
@@ -138,7 +136,7 @@ Adding the hypothesis $D(\agg a)+p(\agg a')-p(\agg a)\le D(\agg a')$, the terms 
 we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
 \end{proof}
 
-\begin{theorem}[Supporting price, \SPm{123}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
+\begin{theorem}[Supporting price, \SPm{126}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
 Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
 profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
 \end{theorem}
@@ -149,7 +147,7 @@ Lemma~\ref{lem:cmp} applies.
 \end{proof}
 
 In Lean the theorem is proved this way, by one call to the lemma
-(\SPb{123}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse}), and the cap
+(\SPb{126}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse}), and the cap
 theorem of Section~\ref{sec:cap} calls the same lemma: the summation of the firms' inequalities
 and the cancellation of the price terms are written once.
 
@@ -385,13 +383,13 @@ $z>1$. Theorem~\ref{th:cap} needs support only on a set containing the cap-feasi
 Several caps can bind the same aggregate: the loads of the links of a network, or several
 pollutants each under its own cap. Take a finite index set $K$, linear forms $L_k:E\to\R$ and
 bounds $b_k$ for $k\in K$. A profile is \emph{jointly feasible} when it is feasible and
-$L_k(\agg a)\le b_k$ for every $k$ (\JC{54}{jointlyFeasibleProfiles}), and \emph{welfare
+$L_k(\agg a)\le b_k$ for every $k$ (\JC{55}{jointlyFeasibleProfiles}), and \emph{welfare
 maximizing under the caps} when it is jointly feasible and no jointly feasible profile has more
-welfare (\JC{59}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
+welfare (\JC{60}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
 face $p+\sum_k\lambda_kL_k$.
 
 \begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}\inreview{388}
-\sloppy (Lean: \JC{78}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
+\sloppy (Lean: \JC{79}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
 of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
 \begin{enumerate}
 \item $\lambda_k\ge 0$ and $L_k(\agg a)\le b_k$;
@@ -421,16 +419,24 @@ domain directly. Theorem~\ref{th:cap} is the case of a single cap, $K$ a one-poi
 the pull request the one-cap theorem keeps its statement and is derived this way. The multipliers
 $\lambda_k$ are hypotheses; their existence is a separation argument, as for one cap.
 
-\begin{example}[A two-link network, \JCX{83}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers}]
+\begin{example}[A two-link network, \JCX{88}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers}]
 Two route operators send flows $x,y\ge 0$. Route $x$ uses both links and route $y$ the first
 only, so the link loads are $x+y$ and $x$, with capacities $2$ and $3/2$
-(\JCX{37}{twoLinkProblem}). Each operator has benefit $2q-q^2/2$ for its flow $q$, and the damage
+(\JCX{42}{twoLinkProblem}). Each operator has benefit $2q-q^2/2$ for its flow $q$, and the damage
 is zero. At the link prices $(\lambda_1,\lambda_2)=(1,0)$, each route pays $1$ per unit of flow
-(\JCX{58}{linkPrice\_contribution}) and both operators choose the flow $1$. The loads are $(2,1)$:
-the first link is used to capacity (\JCX{72}{linkLoad\_zero\_twoLinkProblem}) and the second has
-spare capacity at a zero price (\JCX{77}{linkLoad\_one\_twoLinkProblem}), so complementary
+(\JCX{63}{linkPrice\_contribution}) and both operators choose the flow $1$. The loads are $(2,1)$:
+the first link is used to capacity (\JCX{77}{linkLoad\_zero\_twoLinkProblem}) and the second has
+spare capacity at a zero price (\JCX{82}{linkLoad\_one\_twoLinkProblem}), so complementary
 slackness holds on both links, in its two forms. Theorem~\ref{th:jointcaps} gives welfare
 maximization among the flows meeting both capacities (Figure~\ref{fig:network}).
+
+\begin{sloppypar}
+A second check prices both links (\JCX{133}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}).
+At the link prices $(1/2,1)$ route~$0$ pays $3/2$ and route~$1$ pays $1/2$ per unit of flow
+(\JCX{109}{tightLinkPrice\_\allowbreak contribution}), so the operators choose the flows $(1/2,3/2)$. With
+capacities $(2,1/2)$ both links are used to capacity (\JCX{127}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}),
+both terms of the combined charge are positive, and the theorem again gives welfare maximization.
+\end{sloppypar}
 \end{example}
 
 \begin{figure}[ht]
@@ -468,7 +474,7 @@ so it is a net demand for permits; an application in which it means gross permit
 nonnegative use on each firm's feasible menu. Theorem~\ref{th:cap} gives the sufficiency half of
 the result once the market equilibrium is defined.
 
-\begin{definition}[Permit equilibrium, \PM{55}{IsPermitEquilibrium}]\inreview{383}
+\begin{definition}[Permit equilibrium, \PM{55}{IsPermitEquilibrium}]
 A profile $a$ is a \emph{permit equilibrium} for the cap $L(\agg a)\le b$ at the price $\lambda$
 when every firm responds to $\lambda L$, the price is nonnegative, $\lambda\ge 0$, the cap is met,
 $L(\agg a)\le b$, and the market clears with complementary slackness,
