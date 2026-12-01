@@ -31,6 +31,10 @@
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\texttt{#3}}}
+% Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
+\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/b2c0806f0a567b11631d4e98bc6c89404f59775b}
+\newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
+\newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
@@ -60,7 +64,7 @@
 \begin{abstract}
 This note explains the mathematics formalized in Lean~4 \cite{lean4} in the library matheconlib \cite{matheconlib}, which builds on Mathlib \cite{mathlib}, under issue
 \#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
-its scalar specialization (\#359), and a linear cap on the aggregate with a cap price and
+its scalar specialization (\#359) with its converse under concave benefits (\#392), a linear cap on the aggregate with a cap price and
 complementary slackness (\#382), its extension to finitely many caps (\#388), the competitive permit market of Montgomery (\#383), and
 Victor H. Aguiar's characterization of when a common supporting price exists (\#373). The
 economics is classical
@@ -82,7 +86,10 @@ examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/e4f9
 Finitely many caps are in review (pull request \#388), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
 and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/0ae7c6bbd8102aebce209406b5f823332c3b5956}{\texttt{0ae7c6b}}. The existence
+\href{https://github.com/mycaule/matheconlib/commit/0ae7c6bbd8102aebce209406b5f823332c3b5956}{\texttt{0ae7c6b}}.
+The converse of Pigou's rule is in a draft pull request (\#392), on the branch
+\href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
+at commit \href{https://github.com/mycaule/matheconlib/commit/b2c0806f0a567b11631d4e98bc6c89404f59775b}{\texttt{b2c0806}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -220,10 +227,34 @@ applies.
 In Lean, scalar welfare, responses and support are defined through the general notions, and
 the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
+\begin{theorem}[Converse of Pigou's rule, \PC{221}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
+Let every benefit $B_i$ be concave on $[0,\infty)$, and let $D$ have derivative $\tau$ within
+$[0,\infty)$ at $S=\sum_i e_i$. If $e$ is welfare maximizing, every firm responds to the charge
+$\tau$. No convexity of $D$ is needed.
+\end{theorem}
+
+\begin{proof}
+Fix a firm $i$, write $y=e_i$, and let $x\ge 0$. For $t\in(0,1)$ the emission $y+t(x-y)$ is
+feasible, and moving firm $i$ there changes the total to $S+t(x-y)\ge 0$. Welfare maximality and
+concavity of $B_i$ give
+\[
+  t\,\bigl(B_i(x)-B_i(y)\bigr)\le B_i\bigl(y+t(x-y)\bigr)-B_i(y)\le D\bigl(S+t(x-y)\bigr)-D(S).
+\]
+Dividing by $t$ and letting $t\to0^+$, the right side tends to $\tau(x-y)$, since the points
+$S+t(x-y)$ stay in $[0,\infty)$. Hence $B_i(x)-\tau x\le B_i(y)-\tau y$.
+\end{proof}
+
+With a convex damage as well, Pigou's rule and its converse give an equivalence: a profile is a
+response to the marginal damage at its own total exactly when it is welfare maximizing
+(\PC{253}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
+across deviations, as in the corollary.
+
 \begin{example}[A firm at zero, \EXP{35}{twoFirmProblem}]
 Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2/2$ and responds
 to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
-profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu.
+profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu. Both benefits
+are concave, so conversely every welfare-maximizing profile responds to the unit charge
+(\PCX{75}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
 \end{example}
 
 \begin{example}[Total zero, \EXP{58}{zeroTotalProblem}]
@@ -679,8 +710,7 @@ for finitely many linear constraints. It is not formalized yet.
 
 \section{Open questions}
 
-The issue lists the following as open: the converse of Pigou's rule (a welfare maximum is a
-response to the marginal damage, which needs concavity), the existence of the cap prices, and Weitzman's comparison of prices and quantities under uncertainty
+The issue lists the following as open: the existence of the cap prices, and Weitzman's comparison of prices and quantities under uncertainty
 \cite{weitzman}.
 
 \section*{Acknowledgements}
@@ -702,7 +732,7 @@ checked them.
   Oxford University Press, 1995, ch.~11.
 \bibitem{matheconlib} matheconlib, a Lean~4 library of mathematical economics,
   \url{https://github.com/matheconlib/matheconlib}: issues \#356 and \#385, pull requests \#359, \#373, \#382,
-  \#383 and \#388; modules of \texttt{MathEconLib.Competition}:
+  \#383, \#388 and \#392; modules of \texttt{MathEconLib.Competition}:
   \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{SupportingPrice}},
   \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}},
   \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}},
