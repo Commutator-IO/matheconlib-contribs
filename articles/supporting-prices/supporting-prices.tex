@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage[margin=2.6cm]{geometry}
+\usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
@@ -22,6 +22,15 @@
 \newcommand{\EXS}[2]{\href{\mainurl/MathEconLibExamples/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
+% Permits: fixed commit of the branch of pull request #383 (fork mycaule/matheconlib, permits).
+\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/df3dcc468785ac84b541c6dd37c3b3940622414f}
+\newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
+\newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
+% Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
+\newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
+\newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\texttt{#3}}}
+% Margin flag for results whose pull request is not merged yet.
+\newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -50,7 +59,9 @@
 This note explains the mathematics formalized in Lean~4 \cite{lean4} in the library matheconlib \cite{matheconlib}, which builds on Mathlib \cite{mathlib}, under issue
 \#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
 its scalar specialization (\#359), and a linear cap on the aggregate with a cap price and
-complementary slackness (\#382). The economics is classical
+complementary slackness (\#382), the competitive permit market of Montgomery (\#383), and
+Victor H. Aguiar's characterization of when a common supporting price exists (\#373). The
+economics is classical
 \cite{pigou,montgomery,baumol-oates}. The formalization states it with minimal, explicit
 hypotheses: the benefits need not be concave, the candidate's feasibility is part of the
 conclusion, the set on which the damage is supported is named, and the boundary at zero emissions
@@ -67,6 +78,15 @@ The cap is in review (pull request \#382), on the branch
 \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and
 \href{\capurl/MathEconLibExamples/Competition/Cap.lean}{its examples}, at commit
 \href{https://github.com/mycaule/matheconlib/commit/66f015532c9e4cfaaea1ec61d079acde124fa459}{\texttt{66f0155}}.
+The permit market is in review (pull request \#383), on the branch
+\href{https://github.com/mycaule/matheconlib/tree/permits}{\texttt{mycaule/permits}}, stacked on
+the cap: \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}}
+and \href{\permurl/MathEconLibExamples/Competition/Permits.lean}{its example}, at commit
+\href{https://github.com/mycaule/matheconlib/commit/df3dcc468785ac84b541c6dd37c3b3940622414f}{\texttt{df3dcc4}}. The existence
+results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
+commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
+of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
+flag in the margin; their statements may still change in review.
 Each Lean name below links to its declaration.
 
 \section{Setting}
@@ -226,7 +246,7 @@ has more welfare (\CAP{59}{capWelfareMaximizers}).
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
 capped quantity, the price of a permit. Permit revenue is a transfer like any charge.
 
-\begin{theorem}[Supporting price under a cap]\label{th:cap}
+\begin{theorem}[Supporting price under a cap]\label{th:cap}\inreview{382}
 (Lean: \CAP{77}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
@@ -313,25 +333,177 @@ $\lambda=0$, below the cap. Complementary slackness holds in both cases.}
 \end{figure}
 
 
-\begin{remark}[Montgomery]
-With no damage term, Theorem~\ref{th:cap} is the sufficiency half of Montgomery's equivalence
-\cite{montgomery}: a competitive permit equilibrium, with a price that clears the cap under complementary
-slackness, maximizes total benefit among the profiles meeting the cap, hence reaches the cap at
-least total abatement cost. The other half, the existence of a clearing price, is a separation
-argument and is not formalized here.
+\section{Permits: Montgomery's least-cost market}\label{sec:permits}
+
+A cap is implemented by tradable permits: each firm holds $L(c_i(x))$ permits, bought at the
+permit price $\lambda$. Montgomery \cite{montgomery} showed that a competitive market in such
+permits reaches the cap at least total cost. Theorem~\ref{th:cap} gives the sufficiency half of
+this result once the market equilibrium is defined.
+
+\begin{definition}[Permit equilibrium, \PM{52}{IsPermitEquilibrium}]\inreview{383}
+A profile $a$ is a \emph{permit equilibrium} for the cap $L(\agg a)\le b$ at the price $\lambda$
+when every firm responds to $\lambda L$, the price is nonnegative, $\lambda\ge 0$, the cap is met,
+$L(\agg a)\le b$, and the market clears with complementary slackness,
+$\lambda\,(L(\agg a)-b)=0$: either the permits are all used or they are free.
+\end{definition}
+
+\begin{proposition}[Taxes and permits]\label{prop:taxpermit}
+\begin{enumerate}
+\item A permit equilibrium at the price $\lambda$ is a profile of responses to the tax $\lambda L$
+  (the first field of the definition).
+\item A profile of responses to a tax $\tau L$ with $\tau\ge 0$ is a permit equilibrium for the
+  cap $b=L(\agg a)$, at the price $\lambda=\tau$
+  (\PM{62}{isPermitEquilibrium\_\allowbreak of\_isPriceResponse}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) is part of the definition. For (2), the cap set at the total reached under the tax is met with
+equality, so $L(\agg a)-b=0$ and complementary slackness holds whatever the price.
+\end{proof}
+
+So the two instruments reach the same allocations, with a permit price equal to the tax. The
+tax fixes the price and lets the quantity follow; the cap fixes the quantity and lets the market
+find the price.
+
+\begin{theorem}[Montgomery, least cost, \PM{69}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]\label{th:montgomery}
+If the damage $D$ is constant, a permit equilibrium is welfare maximizing under the cap. Equivalently,
+it maximizes total benefit $\sum_i b_i(a_i)$ among the profiles meeting the cap, and so it reaches
+the cap at least total abatement cost.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{th:cap} with the damage charge $p=0$ and $S=E$. The zero charge supports a
+constant damage everywhere, since $D(z)+0=D(z')$ for all $z,z'$. The response to $0+\lambda L$ is
+the response to $\lambda L$. The remaining hypotheses are the fields of the permit equilibrium.
+\end{proof}
+
+Abatement cost is measured against any fixed baseline profile $a^0$, as $\sum_i
+\bigl(b_i(a^0_i)-b_i(a_i)\bigr)$; the baseline does not depend on $a$, so maximizing total benefit
+and minimizing total abatement cost are the same problem. Initial allocations of permits do not
+appear, because permit payments are transfers.
+
+\begin{example}[A permit market for two firms, \PMX{29}{twoFirmCapProblem\_isPermitEquilibrium}]
+With the two firms of the cap example and the cap $b=2$, the price $\lambda=1$ is a permit
+equilibrium in which each firm emits $1$. It is also the response to a tax of $1$ per unit
+(\PMX{38}{twoFirmCapProblem\_isPriceResponse\_tax}), and Theorem~\ref{th:montgomery} gives that
+it reaches the cap at least total cost
+(\PMX{44}{twoFirmCapProblem\_mem\_capWelfareMaximizers\_permits}).
+\end{example}
+
+\begin{remark}
+The other half of Montgomery's result, the existence of a price that clears the market, is a
+separation argument and is not formalized here; Section~\ref{sec:existence} formalizes the closely
+related existence of a common supporting price. Banking, uncertainty about abatement costs and
+market power are also left out.
 \end{remark}
 
-\section{Existence of supporting prices}
+\section{Existence of supporting prices}\label{sec:existence}
 
-The theorems above take a price as given and conclude optimality. Whether a supporting price exists at all is a different question, taken up by Victor H.
-Aguiar in pull request \#373. In a real
-locally convex commodity space, and for possibly infinitely many firms with nonconvex technologies,
-it characterizes when one continuous linear price supports proposed production plans at every
-firm, by separating a numéraire from the closed convex cone generated by the unilateral deviations;
-combined with the damage-support comparison, this gives an exact test for a common implementing
-charge, and Pigou's scalar rule is recovered as a specialization. The existence of a cap price in
-Theorem~\ref{th:cap} would be the same kind of separation argument applied to the cap-feasible
-profiles: a Karush--Kuhn--Tucker theorem for one linear constraint.
+The theorems above take a price as given and conclude optimality. Whether a supporting price
+exists at all is a different question. Victor H. Aguiar answered it in pull request \#373, with a
+separate firm interface and the requirement that Pigou's rule be recovered as a specialization.
+This section describes his statements at commit \texttt{1e51e1d}; the Lean code is his.
+
+\subsection{A common price for a family of firms}
+
+Let $E$ be a real locally convex topological vector space of commodities, $I$ any set of firms,
+possibly infinite, and $Y_i\subseteq E$ the production set of firm $i$, with no convexity
+assumed. A plan $y_i\in Y_i$ \emph{maximizes profit} at a continuous linear price $q:E\to\R$ when
+$q(z)\le q(y_i)$ for every $z\in Y_i$. At proposed plans $y=(y_i)$, the unilateral deviations are
+\[
+\Delta=\{\,z-y_i : i\in I,\ z\in Y_i\,\}
+\qquad(\FS{MathEconLib/Firm/PriceSupport.lean}{18}{feasibleDeviations}),
+\]
+and $K$ is the closure of the convex cone they generate.
+
+\begin{theorem}[Aguiar, \FS{MathEconLib/Firm/PriceSupport.lean}{24}{exists\_commonPrice\_iff\_\allowbreak numeraire\_notMem\_closedCone}]\label{th:common}\inreview{373}
+Let $y_i\in Y_i$ for every $i$, and let $u\in E$ be a numéraire. There is a continuous linear
+price $q$ with $q(u)=1$ at which every $y_i$ maximizes profit if and only if $u\notin K$.
+\end{theorem}
+
+\begin{proof}
+If $q$ exists, it is nonpositive on $\Delta$, since $q(z)-q(y_i)\le 0$, hence on the cone that
+$\Delta$ generates and, by continuity, on $K$; as $q(u)=1$, $u\notin K$. Conversely, if
+$u\notin K$, the closed convex cone $K$ and the point $u$ are separated by a continuous linear
+functional $f$ (Hahn--Banach, which needs local convexity): $f(u)>\sup_K f$. As $K$ is a cone
+containing $0$, $\sup_K f=0$, so $f\le 0$ on $K$ and $f(u)>0$; the price $q=f/f(u)$ works
+(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{23}{exists\_normalized\_support\_\allowbreak iff\_notMem\_closedCone}).
+\end{proof}
+
+Without a prescribed numéraire, a nonzero common price exists exactly when $K\ne E$
+(\FS{MathEconLib/Firm/PriceSupport.lean}{45}{exists\_nonzero\_commonPrice\_\allowbreak iff\_closedCone\_ne\_top}).
+The criterion is exact and asks nothing of the technologies: convexity enters only through the
+cone $K$, which convexifies the deviations. In the classical second welfare theorem, convex
+technologies are what make $K$ a proper cone; here that step is left to the user of the theorem.
+
+\subsection{Back to the externality}
+
+A problem of Section~1 fits this frame by giving each action its \emph{net output}
+$(b_i(x),c_i(x))\in\R\times E$, money and contribution, priced at $(m,e)\mapsto m-p(e)$
+(\FS{MathEconLib/Competition/FirmSupport.lean}{24}{netOutputPrice}). A profile is then a
+response to $p$ exactly when each $a_i$ is feasible and its net output maximizes profit at that
+price among the firm's attainable net outputs
+(\FS{MathEconLib/Competition/FirmSupport.lean}{37}{isPriceResponse\_iff\_\allowbreak profitMaximizers}).
+Two consequences follow from the firm interface:
+\begin{itemize}
+\item \emph{Law of supply} (\FS{MathEconLib/Competition/FirmSupport.lean}{52}{chargeChange\_\allowbreak contribution\_nonpos}).
+  If $a^1$ and $a^2$ respond to $p_1$ and $p_2$, then for every firm
+  $(p_2-p_1)\bigl(c_i(a^2_i)-c_i(a^1_i)\bigr)\le 0$. For scalar taxes, a higher tax induces
+  weakly lower emissions.
+\item \emph{Aggregate form} (\FS{MathEconLib/Competition/FirmSupport.lean}{70}{isPriceResponse\_iff\_\allowbreak aggregate}).
+  With finitely many firms, $a$ responds to $p$ exactly when it is feasible and
+  $\sum_i b_i(a'_i)-\sum_i b_i(a_i)\le p(\agg a'-\agg a)$ for every feasible $a'$; deviating
+  one firm at a time recovers the individual conditions, because the menus are independent.
+\end{itemize}
+
+\subsection{An exact test for an implementing charge}
+
+The hypotheses of Theorem~\ref{th:support} are a family of linear inequalities in the price. Collect
+them as pairs $(e,m)\in E\times\R$, a change in contribution and a change in money:
+\[
+R(a,S)=\bigl\{(c_i(x)-c_i(a_i),\ b_i(x)-b_i(a_i)) : i\in I,\ x\in F_i\bigr\}
+\cup\bigl\{(\agg a-z,\ D(\agg a)-D(z)) : z\in S\bigr\}
+\]
+(\FS{MathEconLib/Competition/PriceSupportAlternative.lean}{32}{priceComparisons}).
+
+\begin{proposition}[\FS{MathEconLib/Competition/PriceSupportAlternative.lean}{38}{priceResponse\_\allowbreak and\_support\_iff}]\inreview{373}
+For a feasible profile $a$, the profile responds to $p$ and $p$ supports $D$ at $\agg a$ on $S$
+if and only if $m\le p(e)$ for every $(e,m)\in R(a,S)$.
+\end{proposition}
+
+\begin{proof}
+For a firm comparison, $m\le p(e)$ reads $b_i(x)-p(c_i(x))\le b_i(a_i)-p(c_i(a_i))$; for a damage
+comparison it reads $D(\agg a)+p(z-\agg a)\le D(z)$.
+\end{proof}
+
+\begin{theorem}[Aguiar, \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{72}{exists\_price\_\allowbreak iff\_no\_pure\_money\_gain}]\label{th:alternative}\inreview{373}
+Let $E$ be locally convex and $a$ feasible. There is a continuous linear $p$ to which $a$ responds
+and which supports $D$ at $\agg a$ on $S$ if and only if $(0,1)$ lies outside the closed convex
+cone generated by $R(a,S)$.
+\end{theorem}
+
+The condition says that no nonnegative combination of the comparisons, even in the limit, yields a
+unit of money at zero net contribution: there is no ``pure money gain''. The proof applies
+Theorem~\ref{th:common} in $E\times\R$ with the numéraire $(0,1)$
+(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{66}{exists\_continuousLinearMap\_\allowbreak majorant\_iff\_unit\_notMem\_closedCone}).
+Firm menus and the damage may be nonconvex or discontinuous. The combinations in the cone need not
+be feasible changes of production; they combine inequalities evaluated at the candidate. When $S$
+contains the attainable aggregates, Theorem~\ref{th:alternative} is therefore an exact test for
+the hypotheses of Theorem~\ref{th:support}, and thus a sufficient test for $a$ to be welfare
+maximizing and implemented by a common charge.
+
+\subsection{Pigou recovered}
+
+The pull request also derives the scalar rule of Section~\ref{sec:pigou} as a client of the vector
+theorem, with its original hypotheses, including the derivative within $[0,\infty)$ at a total of
+zero emissions (\FS{MathEconLibTest/Competition/PigouSpecialization.lean}{23}{original\_pigou\_rule}).
+A further contribution, the recovery of production technologies from prices and profits (pull
+request \#374), builds on the same firm interface.
+
+The existence of a cap price in Theorem~\ref{th:cap} would be a separation argument of the same
+kind, applied to the cap-feasible profiles: a Karush--Kuhn--Tucker theorem for one linear
+constraint. It is not formalized yet.
 
 \section{Open questions}
 
@@ -345,7 +517,7 @@ The design of this work owes most to Bo Cowgill, whose reviews on issue \#356 an
 \#359 and \#382 shaped the statements: explicit feasibility of the candidate, a charge fixed across
 deviations, the general supporting-price theorem with Pigou as a specialization, the single linear
 cap with its support domain made explicit, and the examples. Victor H. Aguiar extended the work on
-the firm side in \#373. Ruiz Chen holds the formal review of the library. The Lean code and this
+the firm side in \#373; Section~\ref{sec:existence} describes his results. Ruiz Chen holds the formal review of the library. The Lean code and this
 note were written with the help of a language model (Claude, Anthropic); the author has read and
 checked them.
 
@@ -358,11 +530,15 @@ checked them.
 \bibitem{mwg} A. Mas-Colell, M.\,D. Whinston and J.\,R. Green, \emph{Microeconomic Theory},
   Oxford University Press, 1995, ch.~11.
 \bibitem{matheconlib} matheconlib, a Lean~4 library of mathematical economics,
-  \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests \#359, \#373 and
-  \#382; modules of \texttt{MathEconLib.Competition}:
+  \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests \#359, \#373, \#382 and
+  \#383; modules of \texttt{MathEconLib.Competition}:
   \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{SupportingPrice}},
-  \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}} and
-  \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}}.
+  \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}},
+  \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}},
+  \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Permits}},
+  \href{\fsurl/MathEconLib/Competition/FirmSupport.lean}{\texttt{FirmSupport}} and
+  \href{\fsurl/MathEconLib/Competition/PriceSupportAlternative.lean}{\texttt{PriceSupportAlternative}};
+  \href{\fsurl/MathEconLib/Firm/PriceSupport.lean}{\texttt{MathEconLib.Firm.PriceSupport}}.
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of
   the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
   2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
