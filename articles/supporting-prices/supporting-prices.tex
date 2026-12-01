@@ -258,9 +258,10 @@ it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap
 has more welfare (\CAP{60}{capWelfareMaximizers}).
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
-capped quantity, the price of a permit. Permit payments count as transfers in welfare, like any
-charge: the revenue $\lambda L(\agg a)$ leaves the firms and is counted nowhere else, and the
-model leaves open who receives it and how it is used.
+capped quantity, the price of a permit. Cap charges are signed transfers: the charge
+$\lambda L(\agg a)$ can be negative even at a positive price $\lambda$, since $L$ can take
+negative values. Welfare is total benefit minus damage, and the model leaves the recipient and
+use of transfers open.
 
 \begin{theorem}[Supporting price under a cap]\label{th:cap}\inreview{382}
 (Lean: \CAP{78}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
