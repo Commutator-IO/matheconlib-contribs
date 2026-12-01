@@ -1,0 +1,18 @@
+# matheconlib contributions
+
+Notes explaining the mathematics behind contributions to
+[matheconlib](https://github.com/matheconlib/matheconlib), a Lean 4 library of machine-checked
+mathematical economics. Drafts, not peer-reviewed.
+
+Published at <https://commutator-io.github.io/matheconlib-contribs/>.
+
+| Article | Source | matheconlib |
+| --- | --- | --- |
+| Pigouvian taxes and emission caps as supporting prices (draft) | [`articles/supporting-prices/`](articles/supporting-prices/) | #356, #359, #373, #382 |
+
+Each article lives in its own folder under `articles/`; the workflow
+`.github/workflows/pages.yml` compiles every `articles/*/*.tex` with Tectonic and publishes the
+PDFs with `site/index.html` on GitHub Pages. To build locally: `tectonic articles/<name>/<name>.tex`.
+
+Texts are released under CC0 1.0 (see `LICENSE`). They were written with the help of a language
+model (Claude, Anthropic) and checked by the author.

@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\agg}{\operatorname{agg}}
+
+\title{Pigouvian taxes and emission caps as supporting prices\\[2pt]
+\large The mathematics behind matheconlib \#356}
+\author{Michel Hua}
+\date{Draft, 1 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note explains the mathematics formalized in Lean~4 in the library matheconlib under issue
+\#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
+its scalar specialization (\#359), and a linear cap on the aggregate with a cap price and
+complementary slackness (\#382). The economics is classical (Pigou 1920, Montgomery 1972); what
+the formalization adds is a statement with minimal and explicit hypotheses: no concavity of the
+benefits, feasibility of the candidate stated, the domain on which the damage is supported named,
+and the boundary at zero emissions covered. Every statement below has a Lean counterpart, named in
+the text.
+\end{abstract}
+
+\section{Setting}
+
+A finite set $I$ of firms. Firm $i$ chooses an action in a type $A_i$, within a feasible menu
+$F_i\subseteq A_i$, and draws a private benefit $b_i:A_i\to\R$. Each action contributes
+$c_i(x)\in E$ to an aggregate, where $E$ is a real vector space: one pollutant ($E=\R$), several
+pollutants ($E=\R^k$), or weighted emissions. Social damage depends on the aggregate only, through
+$D:E\to\R$. For a profile $a=(a_i)_{i\in I}$,
+\[
+\agg(a)=\sum_{i\in I} c_i(a_i),\qquad W(a)=\sum_{i\in I} b_i(a_i)-D(\agg a).
+\]
+A profile is \emph{feasible} when $a_i\in F_i$ for every $i$. The model is deterministic and
+price-taking. Benefits and damage are measured in the same money units, and charges are transfers
+between firms and the public budget: they cancel in welfare, which is why $W$ subtracts the damage
+but not the payments.
+
+A \emph{price} is a linear form $p:E\to\R$. Firm $i$ \emph{responds} to $p$ at $a_i$ when $a_i\in F_i$
+and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \lean{IsPriceResponse}). A profile
+is \emph{welfare maximizing} when it is feasible and $W(a')\le W(a)$ for every feasible $a'$
+(\lean{welfareMaximizers}). Feasibility is part of the definition on purpose: in Lean, the
+statement \lean{IsMaxOn W F a} alone does not say that $a\in F$, and an early draft fell into
+exactly that trap.
+
+\begin{definition}[Support, \lean{SupportsOn}]
+A price $p$ \emph{supports} $D$ at $z\in E$ on a set $S\subseteq E$ when
+$D(z)+p(z'-z)\le D(z')$ for every $z'\in S$: on $S$, the damage lies above the affine function
+through $(z,D(z))$ with linear part $p$.
+\end{definition}
+
+\section{The supporting-price theorem}
+
+The whole argument rests on one inequality.
+
+\begin{lemma}[Pointwise comparison, \lean{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
+Let $a$ be a profile of responses to $p$ and $a'$ a feasible profile. If
+$D(\agg a)+p(\agg a'-\agg a)\le D(\agg a')$, then $W(a')\le W(a)$.
+\end{lemma}
+
+\begin{proof}
+Each firm responds, so $b_i(a'_i)-p(c_i(a'_i))\le b_i(a_i)-p(c_i(a_i))$ for every $i$, since
+$a'_i\in F_i$. Summing over $i$ and using the linearity of $p$,
+\[
+\textstyle\sum_i b_i(a'_i)-p(\agg a')\le \sum_i b_i(a_i)-p(\agg a).
+\]
+Adding the hypothesis $D(\agg a)+p(\agg a')-p(\agg a)\le D(\agg a')$, the terms in $p$ cancel and
+we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
+\end{proof}
+
+\begin{theorem}[Supporting price, \lean{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
+Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
+profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
+\end{theorem}
+
+\begin{proof}
+$a$ is feasible since each $a_i$ is a response. For a feasible $a'$, $\agg a'\in S$, and
+Lemma~\ref{lem:cmp} applies.
+\end{proof}
+
+\begin{remark}
+No convexity is assumed, neither of the benefits nor of the damage, and the menus and actions are
+arbitrary. Convexity enters only to produce a supporting price (Section~\ref{sec:pigou}). The set
+$S$ is part of the statement: support on all of $E$ is stronger than needed, and support on the
+attainable aggregates is enough.
+\end{remark}
+
+\section{Pigou's rule}\label{sec:pigou}
+
+The scalar case takes one emission level per firm: $A_i=\R$, $F_i=[0,\infty)$, $c_i(x)=x$,
+$E=\R$, and a per-unit charge $\tau$, that is the price $p(T)=\tau T$ (Lean: \lean{Pigou.toProblem},
+\lean{charge}). Responses to $p$ are then the usual tax responses: $e_i\ge 0$ maximizes
+$b_i(x)-\tau x$ over $x\ge 0$. The charge may be negative, in which case it is a subsidy; nothing
+in the argument needs a sign.
+
+\begin{lemma}\label{lem:convex}
+Let $D$ be convex on $[0,\infty)$ and $S\ge 0$, with derivative $\tau$ at $S$ taken within
+$[0,\infty)$. Then $D(S)+\tau(T-S)\le D(T)$ for every $T\ge 0$.
+\end{lemma}
+
+\begin{proof}
+For a convex function the slopes of chords increase. If $T>S$, the slope from $S$ to $T$ is at
+least the derivative at $S$, so $D(T)-D(S)\ge\tau(T-S)$. If $T<S$, the slope from $T$ to $S$ is at
+most the derivative at $S$, so $D(S)-D(T)\le\tau(S-T)$, which is the same inequality. The case
+$T=S$ is an equality.
+\end{proof}
+
+Because the derivative is taken within $[0,\infty)$, the lemma also covers $S=0$, where only the
+right derivative exists.
+
+\begin{corollary}[Pigou's rule, \lean{mem\_welfareMaximizers\_of\_pigou}]
+Let $D$ be convex on $[0,\infty)$ and differentiable within $[0,\infty)$ at $S=\sum_i e_i$. If every
+firm responds to the charge $\tau=D'(S)$, the marginal damage at the candidate total, then $e$ is
+welfare maximizing.
+\end{corollary}
+
+\begin{proof}
+The totals of feasible profiles lie in $[0,\infty)$, on which $\tau$ supports $D$ at $S$ by
+Lemma~\ref{lem:convex} (\lean{supportsDamageAt\_of\_hasDerivWithinAt}). Theorem~\ref{th:support}
+applies.
+\end{proof}
+
+The scalar results are the general theorem applied: in Lean, the scalar welfare, responses and
+support are defined through the general ones, so the scalar proof is one application of
+Theorem~\ref{th:support}.
+
+\begin{example}[A firm at zero, \lean{twoFirmProblem}]
+Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2/2$ and responds
+to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
+profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu.
+\end{example}
+
+\begin{example}[Total zero, \lean{zeroTotalProblem}]
+Benefits $-x$ and damage $D(T)=T^2/2$. The right derivative at $0$ is $0$, every firm responds to
+$\tau=0$ with $0$, and the zero profile is welfare maximizing: the rule applies at the boundary of
+the domain of totals.
+\end{example}
+
+\begin{example}[Weighted contributions, \lean{weightedProblem}]
+Two firms with contributions $c_0(x)=x$ and $c_1(x)=2x$ (a unit of firm $1$'s emission does twice
+the harm), linear damage $D(z)=z$ and price $p=\mathrm{id}$. With benefits $2x-x^2/2$ and
+$3x-x^2/2$, both firms respond with $1$, and the profile is welfare maximizing. The scalar
+interface does not parameterize the weights directly; with positive weights the example could be
+rewritten in rescaled coordinates, and the general setup simply makes the contribution maps
+explicit.
+\end{example}
+
+\section{A cap on the aggregate}
+
+Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
+pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\lean{capFeasible}), and
+it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
+has more welfare (\lean{capWelfareMaximizers}).
+
+The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
+capped quantity, the price of a permit. Permit revenue is a transfer like any charge.
+
+\begin{theorem}[Supporting price under a cap]\label{th:cap}
+(Lean: \lean{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+\begin{enumerate}
+\item $\lambda\ge 0$ and $L(\agg a)\le b$;
+\item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
+\item $p$ supports $D$ at $\agg a$ on a set $S$ containing the aggregate of every cap-feasible
+  profile.
+\end{enumerate}
+Then $a$ is welfare maximizing under the cap.
+\end{theorem}
+
+\begin{proof}
+Write $z=\agg a$ and consider the damage updated by the cap,
+\[
+D_\lambda(z')=D(z')+\lambda\,(L(z')-b),\qquad W_\lambda(a')=W(a')-\lambda\,(L(\agg a')-b).
+\]
+\emph{The price $p+\lambda L$ supports $D_\lambda$ at $z$ on $S$.} For $z'\in S$,
+\[
+D_\lambda(z)+(p+\lambda L)(z'-z)=D(z)+p(z'-z)+\lambda\,(L(z')-b)\le D(z')+\lambda\,(L(z')-b)=D_\lambda(z'),
+\]
+since the terms $\lambda L(z)$ cancel. \emph{Comparison.} Let $a'$ be cap-feasible. It is feasible
+and $\agg a'\in S$, so Lemma~\ref{lem:cmp}, applied to the problem with damage $D_\lambda$ and to
+the price $p+\lambda L$, gives $W_\lambda(a')\le W_\lambda(a)$. \emph{Back to $W$.} Since
+$\lambda\ge 0$ and $L(\agg a')\le b$, the term $\lambda(L(\agg a')-b)$ is nonpositive, so
+$W(a')\le W_\lambda(a')$; and $W_\lambda(a)=W(a)$ by complementary slackness. Hence
+$W(a')\le W_\lambda(a')\le W_\lambda(a)=W(a)$.
+\end{proof}
+
+\begin{remark}
+The sign of $\lambda$ is what lets slack comparison profiles through: a profile far below the cap
+must not gain from the cap term. Complementary slackness is what makes the candidate pay nothing
+for the cap in welfare terms: either the cap binds, or its price is zero. Because $S$ is explicit,
+the theorem covers both support on all privately attainable aggregates and support on the
+cap-feasible ones only.
+\end{remark}
+
+In Lean the proof is literally this one: the pointwise comparison of Lemma~\ref{lem:cmp} is
+applied to a copy of the problem whose damage is $D_\lambda$, and two lines of arithmetic carry the
+comparison back.
+
+\begin{example}[Binding and slack caps, \lean{twoFirmCapProblem}]
+Two firms with benefit $2x-x^2/2$, no damage, and a cap on total emissions. At permit price
+$\lambda\le 2$ each firm responds with $2-\lambda$.
+\begin{itemize}
+\item Cap $b=2$, price $\lambda=1$: each firm emits $1$, the total meets the cap exactly, and
+  complementary slackness holds because the cap binds.
+\item Cap $b=5$, price $\lambda=0$: each firm emits $2$, the total $4$ is below the cap, and
+  complementary slackness holds because the price is zero.
+\end{itemize}
+In both cases Theorem~\ref{th:cap} gives welfare maximization among the profiles meeting the cap.
+\end{example}
+
+\begin{remark}[Montgomery]
+With no damage term, Theorem~\ref{th:cap} is the sufficiency half of Montgomery's equivalence
+(1972): a competitive permit equilibrium, with a price that clears the cap under complementary
+slackness, maximizes total benefit among the profiles meeting the cap, hence reaches the cap at
+least total abatement cost. The other half, the existence of a clearing price, is a separation
+argument and is not formalized here.
+\end{remark}
+
+\section{Existence of supporting prices}
+
+The theorems above take a price as given and conclude optimality. The opposite question, whether
+a supporting price exists, is the subject of pull request \#373 by Victor H. Aguiar. In a real
+locally convex commodity space, and for possibly infinitely many firms with nonconvex technologies,
+it characterizes when one continuous linear price supports proposed production plans at every
+firm, by separating a numéraire from the closed convex cone generated by the unilateral deviations;
+combined with the damage-support comparison, this gives an exact test for a common implementing
+charge, and Pigou's scalar rule is recovered as a specialization. The existence of a cap price in
+Theorem~\ref{th:cap} would be the same kind of separation argument applied to the cap-feasible
+profiles, in effect a Karush--Kuhn--Tucker theorem for one linear constraint.
+
+\section{What is left}
+
+The issue lists the following as open: the converse of Pigou's rule (a welfare maximum is a
+response to the marginal damage, which needs concavity), the existence of the cap price, several
+caps and network capacities, and Weitzman's comparison of prices and quantities under uncertainty
+(1974).
+
+\section*{Acknowledgements}
+The design of this work owes most to Bo Cowgill, whose reviews on issue \#356 and pull requests
+\#359 and \#382 shaped the statements: explicit feasibility of the candidate, a charge fixed across
+deviations, the general supporting-price theorem with Pigou as a specialization, the single linear
+cap with its support domain made explicit, and the examples. Victor H. Aguiar extended the work on
+the firm side in \#373. Ruiz Chen holds the formal review of the library. The Lean code and this
+note were written with the help of a language model (Claude, Anthropic); the author has read and
+checked them.
+
+\section*{References}
+\begin{itemize}
+\item A.\,C. Pigou, \emph{The Economics of Welfare}, 4th ed., Macmillan, 1932, Part II, ch.~IX
+  (1st ed. 1920).
+\item W.\,D. Montgomery, Markets in licenses and efficient pollution control programs,
+  \emph{Journal of Economic Theory} 5(3) (1972), 395--418.
+\item M.\,L. Weitzman, Prices vs.\ quantities, \emph{Review of Economic Studies} 41(4) (1974),
+  477--491.
+\item matheconlib, \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests
+  \#359, \#373 and \#382; modules \lean{MathEconLib.Competition.SupportingPrice},
+  \lean{.Pigou} and \lean{.Cap}.
+\end{itemize}
+
+\end{document}

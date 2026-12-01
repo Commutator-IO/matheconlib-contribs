@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>matheconlib contributions</title>
+<style>
+:root { --bg: #fbfaf7; --fg: #1d1d1f; --muted: #5f6368; --rule: #e3e0d8; --link: #1f4e8c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15161a; --fg: #e8e6e1; --muted: #a0a3a8; --rule: #2c2e34; --link: #8ab4f8; }
+}
+body { background: var(--bg); color: var(--fg); margin: 0;
+  font: 17px/1.6 Georgia, "Times New Roman", serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 3rem 1rem 4rem; }
+h1 { font-size: 1.7rem; margin: 0 0 .3rem; }
+.lead { color: var(--muted); margin: 0 0 2.5rem; }
+article { border-top: 1px solid var(--rule); padding: 1.5rem 0; }
+h2 { font-size: 1.25rem; margin: 0 0 .2rem; }
+.meta { color: var(--muted); font-size: .9rem; margin: 0 0 .8rem; }
+.badge { font: 600 .72rem/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid var(--muted); border-radius: 3px; padding: .15rem .35rem; margin-right: .4rem; }
+a { color: var(--link); }
+.links a { margin-right: 1.2rem; font-family: system-ui, sans-serif; font-size: .95rem; }
+footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>matheconlib contributions</h1>
+  <p class="lead">Notes explaining the mathematics behind contributions to
+    <a href="https://github.com/matheconlib/matheconlib">matheconlib</a>, a Lean&nbsp;4 library of
+    machine-checked mathematical economics. Drafts, not peer-reviewed.</p>
+
+  <article>
+    <h2>Pigouvian taxes and emission caps as supporting prices</h2>
+    <p class="meta"><span class="badge">Draft</span>Michel Hua · 1 December 2026 ·
+      matheconlib issue #356, pull requests #359, #373 and #382</p>
+    <p>A supporting-price theorem for an aggregate externality, with no convexity of the benefits;
+      Pigou's rule as its scalar specialization, including the boundary at zero emissions; and a
+      linear cap on the aggregate with a cap price and complementary slackness. Every statement
+      has a Lean counterpart in matheconlib.</p>
+    <p class="links">
+      <a href="supporting-prices.pdf">PDF</a>
+      <a href="https://github.com/Commutator-IO/matheconlib-contribs/blob/main/articles/supporting-prices/supporting-prices.tex">LaTeX source</a>
+      <a href="https://github.com/matheconlib/matheconlib/issues/356">Issue #356</a>
+    </p>
+  </article>
+
+  <footer>Texts released under CC0 1.0. Written with the help of a language model (Claude,
+    Anthropic) and checked by the author.</footer>
+</main>
+</body>
+</html>
