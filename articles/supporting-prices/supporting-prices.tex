@@ -26,6 +26,10 @@
 \newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/1487d880d34a295bf16960ae33790fe3d0f016f1}
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
+% Joint caps: fixed commit of the branch of pull request #388 (fork mycaule/matheconlib, joint-caps).
+\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/fc976466aa107ba612c564ccc3c47298ee0de0e2}
+\newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
+\newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\texttt{#3}}}
@@ -59,7 +63,7 @@
 This note explains the mathematics formalized in Lean~4 \cite{lean4} in the library matheconlib \cite{matheconlib}, which builds on Mathlib \cite{mathlib}, under issue
 \#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
 its scalar specialization (\#359), and a linear cap on the aggregate with a cap price and
-complementary slackness (\#382), the competitive permit market of Montgomery (\#383), and
+complementary slackness (\#382), its extension to finitely many caps (\#388), the competitive permit market of Montgomery (\#383), and
 Victor H. Aguiar's characterization of when a common supporting price exists (\#373). The
 economics is classical
 \cite{pigou,montgomery,baumol-oates}. The formalization states it with minimal, explicit
@@ -77,12 +81,17 @@ The cap is in review (pull request \#382), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/emissions-cap}{\texttt{mycaule/emissions-cap}}:
 \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and
 \href{\capurl/MathEconLibExamples/Competition/Cap.lean}{its examples}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/66f015532c9e4cfaaea1ec61d079acde124fa459}{\texttt{66f0155}}.
+\href{https://github.com/mycaule/matheconlib/commit/b907b42ae25f951e46c7114d2555f6b89c62b999}{\texttt{b907b42}}.
 The permit market is in review (pull request \#383), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/permits}{\texttt{mycaule/permits}}, stacked on
 the cap: \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}}
 and \href{\permurl/MathEconLibExamples/Competition/Permits.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/df3dcc468785ac84b541c6dd37c3b3940622414f}{\texttt{df3dcc4}}. The existence
+\href{https://github.com/mycaule/matheconlib/commit/1487d880d34a295bf16960ae33790fe3d0f016f1}{\texttt{1487d88}}.
+Finitely many caps are in a draft pull request (\#388), on the branch
+\href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}, also
+stacked on the cap: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
+and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
+\href{https://github.com/mycaule/matheconlib/commit/fc976466aa107ba612c564ccc3c47298ee0de0e2}{\texttt{fc97646}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -376,6 +385,84 @@ $z>1$. Theorem~\ref{th:cap} needs support only on a set containing the cap-feasi
 \end{figure}
 
 
+\section{Finitely many caps}\label{sec:jointcaps}
+
+Several caps can bind the same aggregate: the loads of the links of a network, or several
+pollutants each under its own cap. Take a finite index set $K$, linear forms $L_k:E\to\R$ and
+bounds $b_k$ for $k\in K$. A profile is \emph{jointly feasible} when it is feasible and
+$L_k(\agg a)\le b_k$ for every $k$ (\JC{54}{jointlyFeasibleProfiles}), and \emph{welfare
+maximizing under the caps} when it is jointly feasible and no jointly feasible profile has more
+welfare (\JC{59}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
+face $p+\sum_k\lambda_kL_k$.
+
+\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}\inreview{388}
+\sloppy (Lean: \JC{78}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
+of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
+\begin{enumerate}
+\item $\lambda_k\ge 0$ and $L_k(\agg a)\le b_k$;
+\item complementary slackness: $\lambda_k\,(L_k(\agg a)-b_k)=0$;
+\end{enumerate}
+and let $p$ support $D$ at $\agg a$ on a set $S$ containing the aggregate of every jointly
+feasible profile. Then $a$ is welfare maximizing under the caps.
+\end{theorem}
+
+\begin{proof}
+Write $z=\agg a$ and let $a'$ be jointly feasible, with $z'=\agg a'$. For each $k$, the cap and
+the sign of $\lambda_k$ give $\lambda_kL_k(z')\le\lambda_kb_k$, and complementary slackness gives
+$\lambda_kb_k=\lambda_kL_k(z)$. Summing over $k$,
+\[
+\textstyle\sum_k\lambda_kL_k(z'-z)\le 0 .
+\]
+Adding the support inequality $D(z)+p(z'-z)\le D(z')$,
+\[
+\textstyle D(z)+\bigl(p+\sum_k\lambda_kL_k\bigr)(z'-z)\le D(z'),
+\]
+which is the hypothesis of Lemma~\ref{lem:cmp} for the price $p+\sum_k\lambda_kL_k$. Since $a'$
+is feasible, the lemma gives $W(a')\le W(a)$.
+\end{proof}
+
+This proof does not update the damage: the combined price supports the damage on the comparison
+domain directly. Theorem~\ref{th:cap} is the case of a single cap, $K$ a one-point set, and in
+the pull request the one-cap theorem keeps its statement and is derived this way. The multipliers
+$\lambda_k$ are hypotheses; their existence is a separation argument, as for one cap.
+
+\begin{example}[A two-link network, \JCX{83}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers}]
+Two route operators send flows $x,y\ge 0$. Route $x$ uses both links and route $y$ the first
+only, so the link loads are $x+y$ and $x$, with capacities $2$ and $3/2$
+(\JCX{37}{twoLinkProblem}). Each operator has benefit $2q-q^2/2$ for its flow $q$, and the damage
+is zero. At the link prices $(\lambda_1,\lambda_2)=(1,0)$, each route pays $1$ per unit of flow
+(\JCX{58}{linkPrice\_contribution}) and both operators choose the flow $1$. The loads are $(2,1)$:
+the first link is used to capacity (\JCX{72}{linkLoad\_zero\_twoLinkProblem}) and the second has
+spare capacity at a zero price (\JCX{77}{linkLoad\_one\_twoLinkProblem}), so complementary
+slackness holds on both links, in its two forms. Theorem~\ref{th:jointcaps} gives welfare
+maximization among the flows meeting both capacities (Figure~\ref{fig:network}).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.5\linewidth, height=0.5\linewidth, axis lines=left, xmin=0, xmax=2.7,
+  ymin=0, ymax=2.7, xtick={0,1,1.5,2}, xticklabels={$0$,$1$,$\tfrac32$,$2$}, ytick={0,1,2},
+  xlabel={$x$ (both links)}, ylabel={$y$ (first link)}, axis equal image, clip=true]
+  \fill[green!40!black, opacity=0.08] (axis cs:0,0) -- (axis cs:1.5,0) -- (axis cs:1.5,0.5)
+    -- (axis cs:0,2) -- cycle;
+  \addplot[red!65!black, thick, domain=0:2] {2-x};
+  \draw[blue!60!black, thick, dashed] (axis cs:1.5,0) -- (axis cs:1.5,2.7);
+  \pgfplotsinvokeforeach{0.5,1.0,1.4142,2.0}{
+    \addplot[black!45, domain=0:360, samples=90] ({2+#1*cos(x)},{2+#1*sin(x)});
+  }
+  \addplot[only marks, mark=*, mark size=1.8pt, blue!60!black] coordinates {(1,1)};
+  \node[font=\footnotesize, red!65!black, anchor=south west] at (axis cs:0.5,1.55) {$x+y\le 2$};
+  \node[font=\footnotesize, blue!60!black, anchor=west] at (axis cs:1.56,2.45) {$x\le\tfrac32$};
+\end{axis}
+\end{tikzpicture}
+\caption{The two-link network. Total benefit $\sum(2q-q^2/2)$ has circular level sets centred at
+$(2,2)$. The flows meeting both capacities form the shaded region. At $(1,1)$ a level set touches
+the first link's cap $x+y\le 2$ (solid), which binds at the price $\lambda_1=1$; the second link's
+cap $x\le 3/2$ (dashed) is slack, at the price $\lambda_2=0$.}
+\label{fig:network}
+\end{figure}
+
 \section{Permits: Montgomery's least-cost market}\label{sec:permits}
 
 A cap is implemented by tradable permits: firm $i$ taking the action $x$ needs $L(c_i(x))$
@@ -584,15 +671,14 @@ zero emissions (\FS{MathEconLibTest/Competition/PigouSpecialization.lean}{23}{or
 A further contribution, the recovery of production technologies from prices and profits (pull
 request \#374), builds on the same firm interface.
 
-The existence of a cap price in Theorem~\ref{th:cap} would be a separation argument of the same
-kind, applied to the cap-feasible profiles: a Karush--Kuhn--Tucker theorem for one linear
-constraint. It is not formalized yet.
+The existence of cap prices in Theorems~\ref{th:cap} and~\ref{th:jointcaps} would be a separation
+argument of the same kind, applied to the jointly feasible profiles: a Karush--Kuhn--Tucker theorem
+for finitely many linear constraints. It is not formalized yet.
 
 \section{Open questions}
 
 The issue lists the following as open: the converse of Pigou's rule (a welfare maximum is a
-response to the marginal damage, which needs concavity), the existence of the cap price, several
-caps and network capacities, and Weitzman's comparison of prices and quantities under uncertainty
+response to the marginal damage, which needs concavity), the existence of the cap prices, and Weitzman's comparison of prices and quantities under uncertainty
 \cite{weitzman}.
 
 \section*{Acknowledgements}
@@ -613,11 +699,12 @@ checked them.
 \bibitem{mwg} A. Mas-Colell, M.\,D. Whinston and J.\,R. Green, \emph{Microeconomic Theory},
   Oxford University Press, 1995, ch.~11.
 \bibitem{matheconlib} matheconlib, a Lean~4 library of mathematical economics,
-  \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests \#359, \#373, \#382 and
-  \#383; modules of \texttt{MathEconLib.Competition}:
+  \url{https://github.com/matheconlib/matheconlib}: issues \#356 and \#385, pull requests \#359, \#373, \#382,
+  \#383 and \#388; modules of \texttt{MathEconLib.Competition}:
   \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{SupportingPrice}},
   \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}},
   \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}},
+  \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{JointCaps}},
   \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Permits}},
   \href{\fsurl/MathEconLib/Competition/FirmSupport.lean}{\texttt{FirmSupport}} and
   \href{\fsurl/MathEconLib/Competition/PriceSupportAlternative.lean}{\texttt{PriceSupportAlternative}};
