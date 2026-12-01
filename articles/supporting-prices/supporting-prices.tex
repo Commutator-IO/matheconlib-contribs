@@ -8,6 +8,21 @@
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% Lean sources: the merged results at a fixed commit of matheconlib's main branch, the cap at a
+% fixed commit of the branch of pull request #382 (fork mycaule/matheconlib, emissions-cap).
+\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/ef14f2832e6c35c1d0ba52d7552560be979e982d}
+\newcommand{\capurl}{https://github.com/mycaule/matheconlib/blob/66f015532c9e4cfaaea1ec61d079acde124fa459}
+\newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
+\newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
+\newcommand{\PG}[2]{\href{\mainurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
+\newcommand{\EXP}[2]{\href{\mainurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
+\newcommand{\EXS}[2]{\href{\mainurl/MathEconLibExamples/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
+\newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
+\newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
+
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -32,19 +47,32 @@
 \maketitle
 
 \begin{abstract}
-This note explains the mathematics formalized in Lean~4 in the library matheconlib under issue
+This note explains the mathematics formalized in Lean~4 \cite{lean4} in the library matheconlib \cite{matheconlib}, which builds on Mathlib \cite{mathlib}, under issue
 \#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
 its scalar specialization (\#359), and a linear cap on the aggregate with a cap price and
-complementary slackness (\#382). The economics is classical (Pigou 1920, Montgomery 1972); what
-the formalization adds is a statement with minimal and explicit hypotheses: no concavity of the
-benefits, feasibility of the candidate stated, the domain on which the damage is supported named,
-and the boundary at zero emissions covered. Every statement below has a Lean counterpart, named in
+complementary slackness (\#382). The economics is classical
+\cite{pigou,montgomery,baumol-oates}. The formalization states it with minimal, explicit
+hypotheses: the benefits need not be concave, the candidate's feasibility is part of the
+conclusion, the set on which the damage is supported is named, and the boundary at zero emissions
+is covered. Every statement below has a Lean counterpart, named in
 the text.
 \end{abstract}
 
+\paragraph{Lean code.} The supporting-price theorem and Pigou's rule are merged in matheconlib
+(pull request \#359): \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{Competition/SupportingPrice.lean}},
+\href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Competition/Pigou.lean}} and their
+examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/ef14f2832e6c35c1d0ba52d7552560be979e982d}{\texttt{ef14f28}} of the main branch.
+The cap is in review (pull request \#382), on the branch
+\href{https://github.com/mycaule/matheconlib/tree/emissions-cap}{\texttt{mycaule/emissions-cap}}:
+\href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}} and
+\href{\capurl/MathEconLibExamples/Competition/Cap.lean}{its examples}, at commit
+\href{https://github.com/mycaule/matheconlib/commit/66f015532c9e4cfaaea1ec61d079acde124fa459}{\texttt{66f0155}}.
+Each Lean name below links to its declaration.
+
 \section{Setting}
 
-A finite set $I$ of firms. Firm $i$ chooses an action in a type $A_i$, within a feasible menu
+We follow the textbook treatment of a production externality \cite[ch.~11]{mwg},
+\cite{baumol-oates}, in a slightly more general form. There is a finite set $I$ of firms. Firm $i$ chooses an action in a type $A_i$, within a feasible menu
 $F_i\subseteq A_i$, and draws a private benefit $b_i:A_i\to\R$. Each action contributes
 $c_i(x)\in E$ to an aggregate, where $E$ is a real vector space: one pollutant ($E=\R$), several
 pollutants ($E=\R^k$), or weighted emissions. Social damage depends on the aggregate only, through
@@ -58,13 +86,13 @@ between firms and the public budget: they cancel in welfare, which is why $W$ su
 but not the payments.
 
 A \emph{price} is a linear form $p:E\to\R$. Firm $i$ \emph{responds} to $p$ at $a_i$ when $a_i\in F_i$
-and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \lean{IsPriceResponse}). A profile
+and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \SPm{81}{IsPriceResponse}). A profile
 is \emph{welfare maximizing} when it is feasible and $W(a')\le W(a)$ for every feasible $a'$
-(\lean{welfareMaximizers}). Feasibility is part of the definition on purpose: in Lean, the
-statement \lean{IsMaxOn W F a} alone does not say that $a\in F$, and an early draft fell into
-exactly that trap.
+(\SPm{76}{welfareMaximizers}). Feasibility is part of the definition on purpose. In Lean, the
+statement \lean{IsMaxOn W F a} says that no point of $F$ does better than $a$, but not that $a$
+belongs to $F$; an early draft of the formalization missed this.
 
-\begin{definition}[Support, \lean{SupportsOn}]
+\begin{definition}[Support, \SPm{42}{SupportsOn}]
 A price $p$ \emph{supports} $D$ at $z\in E$ on a set $S\subseteq E$ when
 $D(z)+p(z'-z)\le D(z')$ for every $z'\in S$: on $S$, the damage lies above the affine function
 through $(z,D(z))$ with linear part $p$.
@@ -72,9 +100,7 @@ through $(z,D(z))$ with linear part $p$.
 
 \section{The supporting-price theorem}
 
-The whole argument rests on one inequality.
-
-\begin{lemma}[Pointwise comparison, \lean{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
+\begin{lemma}[Pointwise comparison, \SPb{110}{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
 Let $a$ be a profile of responses to $p$ and $a'$ a feasible profile. If
 $D(\agg a)+p(\agg a'-\agg a)\le D(\agg a')$, then $W(a')\le W(a)$.
 \end{lemma}
@@ -89,7 +115,7 @@ Adding the hypothesis $D(\agg a)+p(\agg a')-p(\agg a)\le D(\agg a')$, the terms 
 we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
 \end{proof}
 
-\begin{theorem}[Supporting price, \lean{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
+\begin{theorem}[Supporting price, \SPm{109}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
 Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
 profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
 \end{theorem}
@@ -100,17 +126,17 @@ Lemma~\ref{lem:cmp} applies.
 \end{proof}
 
 \begin{remark}
-No convexity is assumed, neither of the benefits nor of the damage, and the menus and actions are
-arbitrary. Convexity enters only to produce a supporting price (Section~\ref{sec:pigou}). The set
-$S$ is part of the statement: support on all of $E$ is stronger than needed, and support on the
-attainable aggregates is enough.
+The theorem assumes no convexity of the benefits or of the damage, and the menus and action types
+are arbitrary. Convexity is used only to produce a supporting price, in Section~\ref{sec:pigou}.
+The set $S$ appears in the statement because support on all of $E$ would be more than the proof
+needs; the attainable aggregates are enough.
 \end{remark}
 
 \section{Pigou's rule}\label{sec:pigou}
 
 The scalar case takes one emission level per firm: $A_i=\R$, $F_i=[0,\infty)$, $c_i(x)=x$,
-$E=\R$, and a per-unit charge $\tau$, that is the price $p(T)=\tau T$ (Lean: \lean{Pigou.toProblem},
-\lean{charge}). Responses to $p$ are then the usual tax responses: $e_i\ge 0$ maximizes
+$E=\R$, and a per-unit charge $\tau$, that is the price $p(T)=\tau T$ (Lean: \PG{96}{Pigou.toProblem},
+\PG{85}{charge}). Responses to $p$ are then the usual tax responses: $e_i\ge 0$ maximizes
 $b_i(x)-\tau x$ over $x\ge 0$. The charge may be negative, in which case it is a subsidy; nothing
 in the argument needs a sign.
 
@@ -127,9 +153,33 @@ $T=S$ is an equality.
 \end{proof}
 
 Because the derivative is taken within $[0,\infty)$, the lemma also covers $S=0$, where only the
-right derivative exists.
+right derivative exists (Figure~\ref{fig:support}).
 
-\begin{corollary}[Pigou's rule, \lean{mem\_welfareMaximizers\_of\_pigou}]
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth, height=5.2cm, axis lines=left, xmin=-0.6, xmax=3.1,
+  ymin=-0.9, ymax=4.6, xtick={0,1.5}, xticklabels={$0$,$S$}, ytick=\empty,
+  xlabel={total emissions $T$}, ylabel={$D(T)$}, clip=false]
+  \fill[black!6] (axis cs:-0.6,-0.9) rectangle (axis cs:0,4.6);
+  \node[font=\footnotesize, align=center] at (axis cs:-0.3,3.8) {not\\attainable};
+  \addplot[very thick, domain=0:3, samples=60] {x^2/2};
+  \addplot[blue!60!black, thick, domain=-0.4:3] {1.125 + 1.5*(x-1.5)};
+  \addplot[red!65!black, thick, dashed, domain=0:3] {0};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(1.5,1.125) (0,0)};
+  \node[blue!60!black, font=\footnotesize, anchor=north west] at (axis cs:2.2,1.85) {slope $\tau=D'(S)$};
+  \node[red!65!black, font=\footnotesize, anchor=north] at (axis cs:2.1,-0.15) {at $S=0$: right derivative};
+\end{axis}
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:convex}. A convex damage lies above its tangent line at $S$ on the
+attainable totals $[0,\infty)$, so the marginal damage $\tau=D'(S)$ supports $D$ at $S$. At $S=0$
+only the right derivative exists; taking the derivative within $[0,\infty)$ covers this case
+(dashed line, for $D(T)=T^2/2$).}
+\label{fig:support}
+\end{figure}
+
+
+\begin{corollary}[Pigou's rule, \PG{162}{mem\_welfareMaximizers\_of\_pigou}]
 Let $D$ be convex on $[0,\infty)$ and differentiable within $[0,\infty)$ at $S=\sum_i e_i$. If every
 firm responds to the charge $\tau=D'(S)$, the marginal damage at the candidate total, then $e$ is
 welfare maximizing.
@@ -137,32 +187,31 @@ welfare maximizing.
 
 \begin{proof}
 The totals of feasible profiles lie in $[0,\infty)$, on which $\tau$ supports $D$ at $S$ by
-Lemma~\ref{lem:convex} (\lean{supportsDamageAt\_of\_hasDerivWithinAt}). Theorem~\ref{th:support}
+Lemma~\ref{lem:convex} (\PG{155}{supportsDamageAt\_of\_hasDerivWithinAt}). Theorem~\ref{th:support}
 applies.
 \end{proof}
 
-The scalar results are the general theorem applied: in Lean, the scalar welfare, responses and
-support are defined through the general ones, so the scalar proof is one application of
-Theorem~\ref{th:support}.
+In Lean, scalar welfare, responses and support are defined through the general notions, and
+the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
-\begin{example}[A firm at zero, \lean{twoFirmProblem}]
+\begin{example}[A firm at zero, \EXP{35}{twoFirmProblem}]
 Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2/2$ and responds
 to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
 profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu.
 \end{example}
 
-\begin{example}[Total zero, \lean{zeroTotalProblem}]
+\begin{example}[Total zero, \EXP{58}{zeroTotalProblem}]
 Benefits $-x$ and damage $D(T)=T^2/2$. The right derivative at $0$ is $0$, every firm responds to
 $\tau=0$ with $0$, and the zero profile is welfare maximizing: the rule applies at the boundary of
 the domain of totals.
 \end{example}
 
-\begin{example}[Weighted contributions, \lean{weightedProblem}]
+\begin{example}[Weighted contributions, \EXS{33}{weightedProblem}]
 Two firms with contributions $c_0(x)=x$ and $c_1(x)=2x$ (a unit of firm $1$'s emission does twice
 the harm), linear damage $D(z)=z$ and price $p=\mathrm{id}$. With benefits $2x-x^2/2$ and
 $3x-x^2/2$, both firms respond with $1$, and the profile is welfare maximizing. The scalar
 interface does not parameterize the weights directly; with positive weights the example could be
-rewritten in rescaled coordinates, and the general setup simply makes the contribution maps
+rewritten in rescaled coordinates, and the general setup makes the contribution maps
 explicit.
 \end{example}
 
@@ -170,15 +219,15 @@ explicit.
 
 Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
 pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
-A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\lean{capFeasible}), and
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{55}{capFeasible}), and
 it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
-has more welfare (\lean{capWelfareMaximizers}).
+has more welfare (\CAP{59}{capWelfareMaximizers}).
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
 capped quantity, the price of a permit. Permit revenue is a transfer like any charge.
 
 \begin{theorem}[Supporting price under a cap]\label{th:cap}
-(Lean: \lean{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+(Lean: \CAP{77}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
 \item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
@@ -206,18 +255,17 @@ $W(a')\le W_\lambda(a')\le W_\lambda(a)=W(a)$.
 \end{proof}
 
 \begin{remark}
-The sign of $\lambda$ is what lets slack comparison profiles through: a profile far below the cap
-must not gain from the cap term. Complementary slackness is what makes the candidate pay nothing
-for the cap in welfare terms: either the cap binds, or its price is zero. Because $S$ is explicit,
-the theorem covers both support on all privately attainable aggregates and support on the
-cap-feasible ones only.
+Each hypothesis has a job in the proof. The sign of $\lambda$ handles comparison profiles that
+leave the cap slack: for them the cap term $\lambda(L(\agg a')-b)$ is nonpositive and cannot raise
+their welfare. Complementary slackness makes the cap term vanish at the candidate, because either
+the cap binds or its price is zero. Since $S$ is explicit, the same statement covers support on all
+privately attainable aggregates and support on the cap-feasible ones only.
 \end{remark}
 
-In Lean the proof is literally this one: the pointwise comparison of Lemma~\ref{lem:cmp} is
-applied to a copy of the problem whose damage is $D_\lambda$, and two lines of arithmetic carry the
-comparison back.
+The Lean proof follows these steps: it applies Lemma~\ref{lem:cmp} to a copy of the problem whose
+damage is $D_\lambda$, then two lines of arithmetic carry the inequality back to $W$.
 
-\begin{example}[Binding and slack caps, \lean{twoFirmCapProblem}]
+\begin{example}[Binding and slack caps, \CAPX{33}{twoFirmCapProblem}]
 Two firms with benefit $2x-x^2/2$, no damage, and a cap on total emissions. At permit price
 $\lambda\le 2$ each firm responds with $2-\lambda$.
 \begin{itemize}
@@ -226,12 +274,48 @@ $\lambda\le 2$ each firm responds with $2-\lambda$.
 \item Cap $b=5$, price $\lambda=0$: each firm emits $2$, the total $4$ is below the cap, and
   complementary slackness holds because the price is zero.
 \end{itemize}
-In both cases Theorem~\ref{th:cap} gives welfare maximization among the profiles meeting the cap.
+In both cases Theorem~\ref{th:cap} gives welfare maximization among the profiles meeting the cap
+(Figure~\ref{fig:cap}).
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=left, width=0.47\linewidth, height=5cm, axis lines=left, xmin=0, xmax=3.2,
+  ymin=-0.2, ymax=2.4, xlabel={emissions $x$}, ylabel={$2x-x^2/2-\lambda x$}, xtick={0,1,2},
+  ytick=\empty, title={\footnotesize one firm's problem}]
+  \addplot[thick, domain=0:3.2, samples=60] {2*x - x^2/2};
+  \addplot[thick, blue!60!black, domain=0:3.2, samples=60] {2*x - x^2/2 - x};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(2,2)};
+  \addplot[only marks, mark=*, mark size=1.6pt, blue!60!black] coordinates {(1,0.5)};
+  \node[font=\footnotesize, anchor=south] at (axis cs:2,2.02) {$\lambda=0$};
+  \node[font=\footnotesize, blue!60!black, anchor=south] at (axis cs:1,0.55) {$\lambda=1$};
+\end{axis}
+\begin{axis}[at={(left.east)}, anchor=west, xshift=1.6cm, width=0.47\linewidth, height=5cm,
+  axis lines=left, xmin=0, xmax=2.3, ymin=0, ymax=5.6, xlabel={permit price $\lambda$},
+  ylabel={total emissions}, xtick={0,1,2}, ytick={2,4,5},
+  title={\footnotesize market for permits}]
+  \addplot[thick, domain=0:2] {2*(2-x)};
+  \addplot[red!65!black, dashed, domain=0:2.3] {2};
+  \addplot[red!65!black, dashed, domain=0:2.3] {5};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(1,2) (0,4)};
+  \node[font=\footnotesize, red!65!black, anchor=north] at (axis cs:1.75,1.95) {cap $b=2$};
+  \node[font=\footnotesize, red!65!black, anchor=north] at (axis cs:1.75,4.95) {cap $b=5$};
+  \node[font=\footnotesize, anchor=south west] at (axis cs:1.05,2.1) {binds at $\lambda=1$};
+  \node[font=\footnotesize, anchor=north west] at (axis cs:0.08,3.9) {slack, $\lambda=0$};
+\end{axis}
+\end{tikzpicture}
+\caption{The cap examples. Left: each firm maximizes $2x-x^2/2-\lambda x$ and emits $2-\lambda$.
+Right: total emissions $2(2-\lambda)$ against the permit price. With the cap $b=2$ the price
+$\lambda=1$ brings emissions to the cap, which binds; with $b=5$ the firms emit $4$ at
+$\lambda=0$, below the cap. Complementary slackness holds in both cases.}
+\label{fig:cap}
+\end{figure}
+
 
 \begin{remark}[Montgomery]
 With no damage term, Theorem~\ref{th:cap} is the sufficiency half of Montgomery's equivalence
-(1972): a competitive permit equilibrium, with a price that clears the cap under complementary
+\cite{montgomery}: a competitive permit equilibrium, with a price that clears the cap under complementary
 slackness, maximizes total benefit among the profiles meeting the cap, hence reaches the cap at
 least total abatement cost. The other half, the existence of a clearing price, is a separation
 argument and is not formalized here.
@@ -239,22 +323,22 @@ argument and is not formalized here.
 
 \section{Existence of supporting prices}
 
-The theorems above take a price as given and conclude optimality. The opposite question, whether
-a supporting price exists, is the subject of pull request \#373 by Victor H. Aguiar. In a real
+The theorems above take a price as given and conclude optimality. Whether a supporting price exists at all is a different question, taken up by Victor H.
+Aguiar in pull request \#373. In a real
 locally convex commodity space, and for possibly infinitely many firms with nonconvex technologies,
 it characterizes when one continuous linear price supports proposed production plans at every
 firm, by separating a numéraire from the closed convex cone generated by the unilateral deviations;
 combined with the damage-support comparison, this gives an exact test for a common implementing
 charge, and Pigou's scalar rule is recovered as a specialization. The existence of a cap price in
 Theorem~\ref{th:cap} would be the same kind of separation argument applied to the cap-feasible
-profiles, in effect a Karush--Kuhn--Tucker theorem for one linear constraint.
+profiles: a Karush--Kuhn--Tucker theorem for one linear constraint.
 
-\section{What is left}
+\section{Open questions}
 
 The issue lists the following as open: the converse of Pigou's rule (a welfare maximum is a
 response to the marginal damage, which needs concavity), the existence of the cap price, several
 caps and network capacities, and Weitzman's comparison of prices and quantities under uncertainty
-(1974).
+\cite{weitzman}.
 
 \section*{Acknowledgements}
 The design of this work owes most to Bo Cowgill, whose reviews on issue \#356 and pull requests
@@ -265,17 +349,30 @@ the firm side in \#373. Ruiz Chen holds the formal review of the library. The Le
 note were written with the help of a language model (Claude, Anthropic); the author has read and
 checked them.
 
-\section*{References}
-\begin{itemize}
-\item A.\,C. Pigou, \emph{The Economics of Welfare}, 4th ed., Macmillan, 1932, Part II, ch.~IX
-  (1st ed. 1920).
-\item W.\,D. Montgomery, Markets in licenses and efficient pollution control programs,
-  \emph{Journal of Economic Theory} 5(3) (1972), 395--418.
-\item M.\,L. Weitzman, Prices vs.\ quantities, \emph{Review of Economic Studies} 41(4) (1974),
-  477--491.
-\item matheconlib, \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests
-  \#359, \#373 and \#382; modules \lean{MathEconLib.Competition.SupportingPrice},
-  \lean{.Pigou} and \lean{.Cap}.
-\end{itemize}
+\begin{thebibliography}{9}
+\bibitem{baumol-oates} W.\,J. Baumol and W.\,E. Oates, \emph{The Theory of Environmental Policy},
+  2nd ed., Cambridge University Press, 1988. \href{https://doi.org/10.1017/CBO9781139173513}{doi:10.1017/CBO9781139173513}.
+\bibitem{lean4} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language,
+  in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer,
+  2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{mwg} A. Mas-Colell, M.\,D. Whinston and J.\,R. Green, \emph{Microeconomic Theory},
+  Oxford University Press, 1995, ch.~11.
+\bibitem{matheconlib} matheconlib, a Lean~4 library of mathematical economics,
+  \url{https://github.com/matheconlib/matheconlib}: issue \#356, pull requests \#359, \#373 and
+  \#382; modules of \texttt{MathEconLib.Competition}:
+  \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{SupportingPrice}},
+  \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}} and
+  \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of
+  the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+  2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{montgomery} W.\,D. Montgomery, Markets in licenses and efficient pollution control
+  programs, \emph{Journal of Economic Theory} 5(3) (1972), 395--418.
+  \href{https://doi.org/10.1016/0022-0531(72)90049-X}{doi:10.1016/0022-0531(72)90049-X}.
+\bibitem{pigou} A.\,C. Pigou, \emph{The Economics of Welfare}, 4th ed., Macmillan, 1932, Part~II,
+  ch.~IX (1st ed. 1920). \url{https://www.econlib.org/library/NPDBooks/Pigou/pgEW.html}.
+\bibitem{weitzman} M.\,L. Weitzman, Prices vs.\ quantities, \emph{Review of Economic Studies}
+  41(4) (1974), 477--491. \href{https://doi.org/10.2307/2296698}{doi:10.2307/2296698}.
+\end{thebibliography}
 
 \end{document}
