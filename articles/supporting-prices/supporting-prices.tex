@@ -14,7 +14,7 @@
 % Lean sources: the merged results at a fixed commit of matheconlib's main branch, the cap at a
 % fixed commit of the branch of pull request #382 (fork mycaule/matheconlib, emissions-cap).
 \newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/ef14f2832e6c35c1d0ba52d7552560be979e982d}
-\newcommand{\capurl}{https://github.com/mycaule/matheconlib/blob/66f015532c9e4cfaaea1ec61d079acde124fa459}
+\newcommand{\capurl}{https://github.com/mycaule/matheconlib/blob/b907b42ae25f951e46c7114d2555f6b89c62b999}
 \newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PG}[2]{\href{\mainurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
@@ -23,7 +23,7 @@
 \newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 \newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
 % Permits: fixed commit of the branch of pull request #383 (fork mycaule/matheconlib, permits).
-\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/df3dcc468785ac84b541c6dd37c3b3940622414f}
+\newcommand{\permurl}{https://github.com/mycaule/matheconlib/blob/1487d880d34a295bf16960ae33790fe3d0f016f1}
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
@@ -145,6 +145,11 @@ $a$ is feasible since each $a_i$ is a response. For a feasible $a'$, $\agg a'\in
 Lemma~\ref{lem:cmp} applies.
 \end{proof}
 
+In Lean the theorem is proved this way, by one call to the lemma
+(\SPb{123}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse} in \#382), and the cap
+theorem of Section~\ref{sec:cap} calls the same lemma: the summation of the firms' inequalities
+and the cancellation of the price terms are written once.
+
 \begin{remark}
 The theorem assumes no convexity of the benefits or of the damage, and the menus and action types
 are arbitrary. Convexity is used only to produce a supporting price, in Section~\ref{sec:pigou}.
@@ -235,24 +240,26 @@ rewritten in rescaled coordinates, and the general setup makes the contribution 
 explicit.
 \end{example}
 
-\section{A cap on the aggregate}
+\section{A cap on the aggregate}\label{sec:cap}
 
 Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
 pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
-A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{55}{capFeasible}), and
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{56}{capFeasibleProfiles}), and
 it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
-has more welfare (\CAP{59}{capWelfareMaximizers}).
+has more welfare (\CAP{60}{capWelfareMaximizers}).
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
-capped quantity, the price of a permit. Permit revenue is a transfer like any charge.
+capped quantity, the price of a permit. Permit payments count as transfers in welfare, like any
+charge: the revenue $\lambda L(\agg a)$ leaves the firms and is counted nowhere else, and the
+model leaves open who receives it and how it is used.
 
 \begin{theorem}[Supporting price under a cap]\label{th:cap}\inreview{382}
-(Lean: \CAP{77}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+(Lean: \CAP{78}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
 \item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
 \item $p$ supports $D$ at $\agg a$ on a set $S$ containing the aggregate of every cap-feasible
-  profile.
+  profile (in Lean, \lean{Set.MapsTo P.aggregate (P.capFeasibleProfiles L b) S}).
 \end{enumerate}
 Then $a$ is welfare maximizing under the cap.
 \end{theorem}
@@ -285,7 +292,7 @@ privately attainable aggregates and support on the cap-feasible ones only.
 The Lean proof follows these steps: it applies Lemma~\ref{lem:cmp} to a copy of the problem whose
 damage is $D_\lambda$, then two lines of arithmetic carry the inequality back to $W$.
 
-\begin{example}[Binding and slack caps, \CAPX{33}{twoFirmCapProblem}]
+\begin{example}[Binding and slack caps, \CAPX{39}{twoFirmCapProblem}]
 Two firms with benefit $2x-x^2/2$, no damage, and a cap on total emissions. At permit price
 $\lambda\le 2$ each firm responds with $2-\lambda$.
 \begin{itemize}
@@ -322,7 +329,7 @@ In both cases Theorem~\ref{th:cap} gives welfare maximization among the profiles
   \node[font=\footnotesize, red!65!black, anchor=north] at (axis cs:1.75,1.95) {cap $b=2$};
   \node[font=\footnotesize, red!65!black, anchor=north] at (axis cs:1.75,4.95) {cap $b=5$};
   \node[font=\footnotesize, anchor=south west] at (axis cs:1.05,2.1) {binds at $\lambda=1$};
-  \node[font=\footnotesize, anchor=north west] at (axis cs:0.08,3.9) {slack, $\lambda=0$};
+  \node[font=\footnotesize, anchor=south west] at (axis cs:0.08,4.1) {slack, $\lambda=0$};
 \end{axis}
 \end{tikzpicture}
 \caption{The cap examples. Left: each firm maximizes $2x-x^2/2-\lambda x$ and emits $2-\lambda$.
@@ -332,28 +339,69 @@ $\lambda=0$, below the cap. Complementary slackness holds in both cases.}
 \label{fig:cap}
 \end{figure}
 
+The support set matters when the damage is not convex on all of $E$. The last example has a
+damage that saturates, supported by the charge only on the aggregates the cap allows.
+
+\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]
+One firm emits $x\ge 0$ with benefit $4x-x^2/2$, the damage is $D(z)=\min(z,1)$, the damage
+charge is $p(z)=z$, and the cap is $L(z)=2z\le 2$. At the cap price $\lambda=1$ the firm pays
+$p+\lambda L=3$ per unit and emits $1$; the cap binds. The charge supports $D$ at $1$ on
+$(-\infty,1]$ (\CAPX{101}{supportsOn\_Iic\_oneFirmCapProblem}), which contains every aggregate
+meeting the cap, so Theorem~\ref{th:cap} applies with $S=(-\infty,1]$. It does not support $D$ on
+all of $\R$ (\CAPX{108}{not\_supportsOn\_univ\_oneFirmCapProblem}): at $z=2$ the support
+inequality reads $D(1)+(2-1)=2\le 1=D(2)$, which is false (Figure~\ref{fig:restricted}).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth, height=5cm, axis lines=left, xmin=-0.3, xmax=2.6,
+  ymin=-0.4, ymax=2.4, xtick={0,1,2}, ytick={0,1,2}, xlabel={aggregate $z$}, ylabel={$D(z)$},
+  clip=false]
+  \fill[green!40!black, opacity=0.08] (axis cs:-0.3,-0.4) rectangle (axis cs:1,2.4);
+  \node[font=\footnotesize, green!30!black, align=center] at (axis cs:0.35,2.05) {meets the cap\\$2z\le 2$};
+  \addplot[very thick, domain=-0.3:2.6, samples=80] {min(x,1)};
+  \addplot[blue!60!black, thick, domain=-0.3:2.4] {x};
+  \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(1,1)};
+  \addplot[only marks, mark=o, mark size=2pt, red!65!black] coordinates {(2,2) (2,1)};
+  \draw[red!65!black, dashed] (axis cs:2,1) -- (axis cs:2,2);
+  \node[blue!60!black, font=\footnotesize, anchor=south east] at (axis cs:1.95,2.05) {$D(1)+p(z-1)=z$};
+  \node[red!65!black, font=\footnotesize, anchor=west] at (axis cs:2.05,1.5) {fails at $z=2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Support on a restricted set. The charge $p(z)=z$ gives the line through $(1,D(1))$; it
+lies below $D(z)=\min(z,1)$ for $z\le 1$, the aggregates meeting the cap, and above it for
+$z>1$. Theorem~\ref{th:cap} needs support only on a set containing the cap-feasible aggregates.}
+\label{fig:restricted}
+\end{figure}
+
 
 \section{Permits: Montgomery's least-cost market}\label{sec:permits}
 
-A cap is implemented by tradable permits: each firm holds $L(c_i(x))$ permits, bought at the
-permit price $\lambda$. Montgomery \cite{montgomery} showed that a competitive market in such
-permits reaches the cap at least total cost. Theorem~\ref{th:cap} gives the sufficiency half of
-this result once the market equilibrium is defined.
+A cap is implemented by tradable permits: firm $i$ taking the action $x$ needs $L(c_i(x))$
+permits, bought at the permit price $\lambda$. Montgomery \cite[§3.1, Theorem~3.2]{montgomery}
+showed that a competitive market in such permits reaches the cap at least total cost. The Lean
+module is a reduced-form, one-cap version of his market. The quantity $L(c_i(x))$ may be signed,
+so it is a net demand for permits; an application in which it means gross permit use supplies
+nonnegative use on each firm's feasible menu. Theorem~\ref{th:cap} gives the sufficiency half of
+the result once the market equilibrium is defined.
 
-\begin{definition}[Permit equilibrium, \PM{52}{IsPermitEquilibrium}]\inreview{383}
+\begin{definition}[Permit equilibrium, \PM{58}{IsPermitEquilibrium}]\inreview{383}
 A profile $a$ is a \emph{permit equilibrium} for the cap $L(\agg a)\le b$ at the price $\lambda$
 when every firm responds to $\lambda L$, the price is nonnegative, $\lambda\ge 0$, the cap is met,
 $L(\agg a)\le b$, and the market clears with complementary slackness,
-$\lambda\,(L(\agg a)-b)=0$: either the permits are all used or they are free.
+$\lambda\,(L(\agg a)-b)=0$. Equivalently (\PM{66}{isPermitEquilibrium\_iff}), the last condition
+reads $\lambda=0$ or $L(\agg a)=b$: either the permits are all used, or they are free and some may
+go unused.
 \end{definition}
 
 \begin{proposition}[Taxes and permits]\label{prop:taxpermit}
 \begin{enumerate}
-\item A permit equilibrium at the price $\lambda$ is a profile of responses to the tax $\lambda L$
-  (the first field of the definition).
+\item A permit-equilibrium profile at the price $\lambda$ is a profile of responses to the tax
+  $\lambda L$ (the first field of the definition).
 \item A profile of responses to a tax $\tau L$ with $\tau\ge 0$ is a permit equilibrium for the
-  cap $b=L(\agg a)$, at the price $\lambda=\tau$
-  (\PM{62}{isPermitEquilibrium\_\allowbreak of\_isPriceResponse}).
+  cap set at its own realized total, $b=L(\agg a)$, at the price $\lambda=\tau$
+  (\PM{74}{IsPriceResponse.\allowbreak isPermitEquilibrium\_at\_aggregate}).
 \end{enumerate}
 \end{proposition}
 
@@ -362,34 +410,69 @@ $\lambda\,(L(\agg a)-b)=0$: either the permits are all used or they are free.
 equality, so $L(\agg a)-b=0$ and complementary slackness holds whatever the price.
 \end{proof}
 
-So the two instruments reach the same allocations, with a permit price equal to the tax. The
-tax fixes the price and lets the quantity follow; the cap fixes the quantity and lets the market
-find the price.
+The statement is about one profile and one cap at a time. In (2) the cap is chosen after the fact,
+as the total the tax produces. For a cap $b$ prescribed in advance, a response to the tax $\tau L$
+is a permit equilibrium only if it also meets $b$ and complementary slackness. The tax fixes the
+price and lets the quantity follow; the cap fixes the quantity and lets the market find the price.
 
-\begin{theorem}[Montgomery, least cost, \PM{69}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]\label{th:montgomery}
-If the damage $D$ is constant, a permit equilibrium is welfare maximizing under the cap. Equivalently,
-it maximizes total benefit $\sum_i b_i(a_i)$ among the profiles meeting the cap, and so it reaches
-the cap at least total abatement cost.
+\begin{theorem}[Montgomery, least cost, \PM{86}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}
+A permit equilibrium is cap-feasible (\PM{79}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles})
+and maximizes total benefit $\sum_i b_i(a_i)$ among the cap-feasible profiles. This holds whatever
+the damage $D$.
 \end{theorem}
 
 \begin{proof}
-Apply Theorem~\ref{th:cap} with the damage charge $p=0$ and $S=E$. The zero charge supports a
-constant damage everywhere, since $D(z)+0=D(z')$ for all $z,z'$. The response to $0+\lambda L$ is
-the response to $\lambda L$. The remaining hypotheses are the fields of the permit equilibrium.
+Total benefit is the welfare of the same firms with no damage. Apply Theorem~\ref{th:cap} to that
+problem, with the damage charge $p=0$ and $S=E$: the zero charge supports the zero damage
+everywhere, the response to $0+\lambda L$ is the response to $\lambda L$, and the remaining
+hypotheses are the fields of the permit equilibrium. The cap-feasible profiles do not depend on
+the damage, so the conclusion holds for the original problem.
 \end{proof}
 
-Abatement cost is measured against any fixed baseline profile $a^0$, as $\sum_i
-\bigl(b_i(a^0_i)-b_i(a_i)\bigr)$; the baseline does not depend on $a$, so maximizing total benefit
-and minimizing total abatement cost are the same problem. Initial allocations of permits do not
-appear, because permit payments are transfers.
+Abatement cost is measured against a fixed benefit benchmark, a baseline profile $a^0$, as
+$\sum_i\bigl(b_i(a^0_i)-b_i(a_i)\bigr)$; the baseline does not depend on $a$, so maximizing total
+benefit and minimizing total abatement cost among the profiles meeting the cap are the same
+problem. Initial allocations of permits do not appear, because permit payments are transfers.
 
-\begin{example}[A permit market for two firms, \PMX{29}{twoFirmCapProblem\_isPermitEquilibrium}]
-With the two firms of the cap example and the cap $b=2$, the price $\lambda=1$ is a permit
-equilibrium in which each firm emits $1$. It is also the response to a tax of $1$ per unit
-(\PMX{38}{twoFirmCapProblem\_isPriceResponse\_tax}), and Theorem~\ref{th:montgomery} gives that
-it reaches the cap at least total cost
-(\PMX{44}{twoFirmCapProblem\_mem\_capWelfareMaximizers\_permits}).
+\begin{corollary}[\PM{99}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]
+If the damage $D$ is constant, a permit equilibrium is welfare maximizing under the cap.
+\end{corollary}
+
+\begin{example}[Binding and slack permit markets, \PMX{39}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium}]
+\sloppy Take the two firms of the cap example. Each firm's response to a tax of $1$ per unit is to emit
+$1$ (\PMX{33}{twoFirmCapProblem\_\allowbreak isPriceResponse\_tax}), a total of $2$. By
+Proposition~\ref{prop:taxpermit}(2), this profile is a permit equilibrium for the cap $b=2$ at the
+price $\lambda=1$, with the cap binding, and Theorem~\ref{th:montgomery} gives that it reaches the
+cap at least total cost (\PMX{57}{twoFirmCapProblem\_\allowbreak isMaxOn\_totalBenefit}).
+
+With the cap $b=5$, the price $\lambda=0$ is a permit equilibrium in which each firm emits $2$, a
+total of $4$, and one permit goes unused (\PMX{47}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium\_slack}). The two examples
+exercise the two ways complementary slackness can hold (Figure~\ref{fig:leastcost}).
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.5\linewidth, height=0.5\linewidth, axis lines=left, xmin=0, xmax=3.4,
+  ymin=0, ymax=3.4, xtick={0,1,2,3}, ytick={0,1,2,3}, xlabel={$x_0$}, ylabel={$x_1$},
+  axis equal image, clip=true]
+  \fill[green!40!black, opacity=0.08] (axis cs:0,0) -- (axis cs:2,0) -- (axis cs:0,2) -- cycle;
+  \addplot[red!65!black, thick, domain=0:2] {2-x};
+  \addplot[red!65!black, thick, dashed, domain=0:3.4] {5-x};
+  \pgfplotsinvokeforeach{0.5,1.0,1.4142,2.0}{
+    \addplot[black!45, domain=0:360, samples=90] ({2+#1*cos(x)},{2+#1*sin(x)});
+  }
+  \addplot[only marks, mark=*, mark size=1.8pt, blue!60!black] coordinates {(1,1)};
+  \addplot[only marks, mark=*, mark size=1.8pt] coordinates {(2,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Least cost for the two-firm permit market. Total benefit
+$\sum_i(2x_i-x_i^2/2)$ has circular level sets centred at $(2,2)$. With the cap $x_0+x_1\le 2$
+(solid line, shaded region) the permit equilibrium at $\lambda=1$ is $(1,1)$, where a level set
+touches the cap line: no profile meeting the cap has more total benefit. With the cap $b=5$
+(dashed) the unconstrained optimum $(2,2)$ already meets the cap, and $\lambda=0$.}
+\label{fig:leastcost}
+\end{figure}
 
 \begin{remark}
 The other half of Montgomery's result, the existence of a price that clears the market, is a
