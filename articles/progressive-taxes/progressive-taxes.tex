@@ -1,0 +1,329 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Pen colours, one per author; a statement whose content a reviewer specified is in the
+% reviewer's pen, with a margin link to the comment. Lean links keep the code author's colour.
+\definecolor{penHua}{RGB}{31,84,160}
+\definecolor{penCowgill}{RGB}{150,40,120}
+\newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{#1}}}
+\newcommand{\thmpen}{penHua}
+\newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
+\newcommand{\review}{https://github.com/matheconlib/matheconlib/issues/399\#issuecomment-7347209901}
+% Lean sources: fixed commit of the branch of pull request #406 (fork mycaule/matheconlib, taxation).
+\newcommand{\txurl}{https://github.com/mycaule/matheconlib/blob/fa55b63ca8e3dee72984d9abf6b7f30e6b59cf67}
+\newcommand{\SC}[2]{\href{\txurl/MathEconLib/Taxation/Schedule.lean\#L#1}{\byHua{#2}}}
+\newcommand{\BR}[2]{\href{\txurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
+\newcommand{\BX}[2]{\href{\txurl/MathEconLibExamples/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
+\newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
+\newcommand{\planned}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Issue \##1, not yet formalized}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\forcsvlist{\listadd\pennedenvs}{theorem,proposition,lemma,corollary,definition,example,remark}
+\renewcommand*{\do}[1]{\AtBeginEnvironment{#1}{\color{\thmpen}}}
+\dolistloop{\pennedenvs}
+
+\newcommand{\R}{\mathbb{R}}
+
+\title{Progressive income taxes: average rates, brackets and income splitting\\[2pt]
+\large The mathematics behind matheconlib \#399 and \#401}
+\author{Michel Hua}
+\date{Draft, 2 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note explains the elementary theory of progressive income taxes formalized in Lean~4
+\cite{lean4} in the library matheconlib \cite{matheconlib}, on top of Mathlib \cite{mathlib},
+under issue \#399 (pull request \#406): net income and the absence of tax traps, the average rate
+and its monotonicity, the two inequalities of income splitting, and bracket schedules as a
+constructor of tax functions. A last section states the redistribution inequality of issue \#401,
+which will make equal sharing a special case of a theorem on doubly stochastic matrices.
+\end{abstract}
+
+\section{Status and conventions}
+
+The Lean code is in review in pull request \#406, on the branch
+\href{https://github.com/mycaule/matheconlib/tree/taxation}{\texttt{mycaule/taxation}}, cited at
+commit \href{https://github.com/mycaule/matheconlib/commit/fa55b63ca8e3dee72984d9abf6b7f30e6b59cf67}{\texttt{fa55b63}}.
+Its statements may still change. The result of Section~\ref{sec:redistribution} is not formalized
+yet. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
+statements. Statements whose content Bo Cowgill specified in his design review of issue \#399 are
+in \textcolor{penCowgill}{purple}, with a link to the review in the margin.
+
+The design follows that review. Theorems take an arbitrary tax function $T:\R\to\R$; economic
+assumptions (convexity on the nonnegative incomes $[0,\infty)$, $T(0)=0$, rates below one) are
+hypotheses of the theorems, not fields of a structure. A bracket schedule is one way of
+constructing such a function, and its results are derived from the shared ones.
+
+\section{Net income and the average rate}
+
+The net income of $x$ is $x-T(x)$ (\SC{46}{netIncome}), and the average rate is $T(x)/x$
+(\SC{49}{averageRate}). Lean divides by zero to zero, so the average rate at zero income is $0$
+(\SC{64}{averageRate\_zero}); every economic statement about it takes positive incomes.
+
+\begin{suggested}{\review}
+\begin{proposition}[No tax trap, \SC{53}{netIncome\_lt\_netIncome\_iff}, \SC{59}{strictMonoOn\_netIncome}]\inreview{406}\suggestedmark
+Net income is larger at $y$ than at $x$ exactly when $T(y)-T(x)<y-x$. In particular, if tax
+rises by less than income between any two points of a set, net income is strictly increasing on
+that set.
+\end{proposition}
+\end{suggested}
+
+The condition is the division-free form of ``every marginal rate is below one''; it makes no
+assumption of differentiability.
+
+\begin{theorem}[\SC{71}{monotoneOn\_averageRate}, \SC{79}{averageRate\_le\_div\_sub}]\label{th:avg}\inreview{406}
+Let $T$ be convex on $[0,\infty)$ with $T(0)=0$. Then the average rate is nondecreasing on
+$(0,\infty)$, and for $0<x<y$,
+\[
+  \frac{T(x)}{x}\le\frac{T(y)-T(x)}{y-x}.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $T(0)=0$, the average rate at $x$ is the slope of $T$ between $0$ and $x$
+(\SC{67}{averageRate\_eq\_slope}). The slopes of a convex function from a fixed point increase
+with the other point, which gives monotonicity. For the inequality, the slope over $[0,x]$ is at
+most the slope over the adjacent interval $[x,y]$.
+\end{proof}
+
+The second inequality says the average rate lies below the marginal rate on any later increment:
+the usual definition of a progressive tax, here without derivatives.
+
+\section{Income splitting}
+
+A couple with incomes $a,b\ge0$ can be taxed separately, $T(a)+T(b)$; jointly, $T(a+b)$; or with
+the joint income split equally, $2T\bigl((a+b)/2\bigr)$, as in the French \emph{quotient
+conjugal}. For a progressive tax the three are ordered.
+
+\begin{suggested}{\review}
+\begin{theorem}[\SC{87}{sum\_tax\_le\_tax\_sum}, \SC{106}{tax\_add\_tax\_le}]\label{th:upper}\inreview{406}\suggestedmark
+Suppose the average rate of $T$ is nondecreasing on $(0,\infty)$ and $T(0)=0$. For nonnegative
+shares $x_1,\dots,x_n$,
+\[
+  \sum_i T(x_i)\le T\Bigl(\sum_i x_i\Bigr).
+\]
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+Let $X=\sum_i x_i$. If $X=0$, every share is zero and both sides vanish. Otherwise, a zero share
+pays $T(0)=0$, and a positive share satisfies $x_i\le X$, so its average rate is at most that of
+$X$: $T(x_i)\le x_i\,T(X)/X$. Summing, $\sum_iT(x_i)\le X\cdot T(X)/X=T(X)$.
+\end{proof}
+
+The hypothesis is weaker than convexity: $T(x)=x\min(x,1)/4$ has the nondecreasing average rate
+$\min(x,1)/4$, but its slope drops from $1/2$ to $1/4$ at $x=1$, so it is not convex. For a convex
+tax with $T(0)=0$, Theorem~\ref{th:avg} supplies the hypothesis
+(\SC{113}{sum\_tax\_le\_tax\_sum\_of\_convexOn}).
+
+\begin{theorem}[Equal sharing, \SC{120}{card\_mul\_tax\_div\_card\_le\_sum}, \SC{134}{two\_mul\_tax\_half\_le}]\label{th:lower}\inreview{406}
+Let $T$ be convex on $[0,\infty)$ and $n\ge1$. For nonnegative shares $x_1,\dots,x_n$,
+\[
+  n\,T\Bigl(\frac1n\sum_i x_i\Bigr)\le\sum_i T(x_i).
+\]
+\end{theorem}
+
+\begin{proof}
+Jensen's inequality with the weights $1/n$ gives $T\bigl(\sum_i x_i/n\bigr)\le\sum_iT(x_i)/n$.
+\end{proof}
+
+This bound needs no normalization at zero, but a positive number of shares. Both inequalities are
+weak, and both can be equalities: under a flat rate every split pays the same
+(Example~\ref{ex:brackets}).
+
+\section{Bracket schedules}
+
+A schedule with thresholds $0<t_0<\dots<t_{k-1}$ and marginal rates $r_0,\dots,r_k$ taxes
+income below $t_0$ at $r_0$, and income above $t_j$ at $r_{j+1}$ (\BR{58}{Brackets}). In
+matheconlib its tax function has the hinge form (\BR{71}{Brackets.tax})
+\[
+  T(x)=r_0\,x+\sum_{j<k}(r_{j+1}-r_j)\max(x-t_j,0).
+\]
+The structure holds the thresholds and their order; signs and orderings of the rates enter the
+theorems. Equal adjacent rates make a threshold irrelevant, so different data can give the same
+function. The tax vanishes at zero and is continuous (\BR{75}{tax\_zero},
+\BR{80}{continuous\_tax}).
+
+\begin{theorem}[\BR{122}{tax\_sub\_tax\_le}, \BR{132}{le\_tax\_sub\_tax}]\label{th:increments}\inreview{406}
+If every rate is at most $\rho$, then $T(y)-T(x)\le\rho\,(y-x)$ for $x\le y$. If every rate is at
+least $\rho$, then $\rho\,(y-x)\le T(y)-T(x)$.
+\end{theorem}
+
+\begin{proof}
+Write $d_j=\max(y-t_j,0)-\max(x-t_j,0)$ for the part of the increment above $t_j$
+(\BR{84}{tax\_sub\_tax}). Then $y-x\ge d_0\ge d_1\ge\dots\ge d_{k-1}\ge0$, since the thresholds
+increase, and
+\[
+  T(y)-T(x)=r_0(y-x)+\sum_{j<k}(r_{j+1}-r_j)\,d_j
+  =r_0(y-x-d_0)+\sum_{j<k-1}r_{j+1}(d_j-d_{j+1})+r_k\,d_{k-1}
+\]
+by summation by parts. The weights $y-x-d_0,\ d_j-d_{j+1},\ d_{k-1}$ are the parts of the
+increment that fall in each bracket: they are nonnegative and sum to $y-x$. The increment is
+therefore a weighted sum of the rates, between the smallest and the largest rate times $y-x$. In
+Lean the summation by parts is an induction on the number of thresholds.
+\end{proof}
+
+The proof uses no ordering of the rates, so the consequences hold for any schedule.
+
+\begin{corollary}[\BR{152}{tax\_sub\_tax\_lt}, \BR{160}{strictMono\_netIncome}, \BR{163}{monotone\_tax}, \BR{167}{tax\_nonneg}]\inreview{406}
+If every rate is below $1$, net income is strictly increasing. If every rate is nonnegative, the
+tax is nondecreasing, and nonnegative on $[0,\infty)$.
+\end{corollary}
+
+\begin{proof}
+With $\rho$ the largest rate, $T(y)-T(x)\le\rho(y-x)<y-x$ for $x<y$, and the proposition on net
+income applies. With $\rho=0$, the lower bound gives monotonicity, and $T(0)=0$ gives
+nonnegativity.
+\end{proof}
+
+\begin{theorem}[\BR{171}{convexOn\_tax}]\inreview{406}
+If the rates are nondecreasing, the tax is convex on $[0,\infty)$.
+\end{theorem}
+
+\begin{proof}
+Each hinge $\max(x-t_j,0)$ is convex, as the maximum of two affine functions, and enters with
+the nonnegative weight $r_{j+1}-r_j$; the linear term is convex for any sign of $r_0$.
+\end{proof}
+
+Theorems~\ref{th:avg}, \ref{th:upper} and~\ref{th:lower} then apply to a schedule with
+nondecreasing rates.
+
+\begin{suggested}{\review}
+\begin{example}[\BX{33}{threeBrackets}]\label{ex:brackets}\inreview{406}\suggestedmark
+Take the thresholds $1$ and $3$ and the rates $0$, $1/5$, $2/5$, so that
+$T(x)=\tfrac15\max(x-1,0)+\tfrac15\max(x-3,0)$ (\BX{39}{threeBrackets\_tax}). A couple earning
+$1/2$ and $7/2$ pays $0+3/5$ when taxed separately. Equal sharing, $2$ each, costs $2/5$; taxing
+the joint income $4$ once costs $4/5$. Both splitting inequalities are strict
+(\BX{72}{threeBrackets\_equal\_split\_lt}, \BX{80}{threeBrackets\_split\_lt\_joint}). At the
+threshold $3$ the unit below is taxed $1/5$ and the unit above $2/5$
+(\BX{65}{threeBrackets\_threshold\_increments}). The general theorems apply to the schedule
+(\BX{87}{threeBrackets\_splitting}), and net income is strictly increasing
+(\BX{94}{strictMono\_netIncome\_threeBrackets}). Under the flat rate $1/5$, with no threshold,
+every split pays the same (\BX{108}{flatBrackets\_tax\_add}).
+\end{example}
+\end{suggested}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=6cm,xmin=0,xmax=5,ymin=0,ymax=1.3,
+  xlabel={income $x$},axis lines=left,legend pos=north west,legend style={draw=none,font=\small},
+  xtick={0,1,2,3,4,5},ytick={0,0.2,0.4,0.6,0.8,1,1.2}]
+\addplot[thick,blue!70!black,domain=0:5,samples=101]
+  {0.2*max(x-1,0)+0.2*max(x-3,0)};
+\addlegendentry{tax $T(x)$}
+\addplot[thick,dashed,red!70!black,domain=0.05:5,samples=101]
+  {(0.2*max(x-1,0)+0.2*max(x-3,0))/x};
+\addlegendentry{average rate $T(x)/x$}
+\addplot[only marks,mark=*,mark size=1.6pt,black] coordinates {(0.5,0) (3.5,0.6) (2,0.2) (4,0.8)};
+\node[font=\scriptsize,anchor=south east] at (axis cs:3.5,0.6) {$T(7/2)=3/5$};
+\node[font=\scriptsize,anchor=south east] at (axis cs:2,0.2) {$T(2)=1/5$};
+\node[font=\scriptsize,anchor=south east] at (axis cs:4,0.8) {$T(4)=4/5$};
+\end{axis}
+\end{tikzpicture}
+\caption{The schedule of Example~\ref{ex:brackets}. The tax is convex and piecewise linear, with
+kinks at the thresholds $1$ and $3$; the average rate is nondecreasing and stays below the
+marginal rate.}
+\end{figure}
+
+\section{Redistribution}\label{sec:redistribution}
+
+Equal sharing is one redistribution among many. Issue \#401 asks for the general comparison. A
+square matrix $A$ is doubly stochastic when its entries are nonnegative and every row and every
+column sums to $1$; Mathlib has them \cite{mathlib}. The redistributed incomes are
+$(Ax)_i=\sum_jA_{ij}x_j$.
+
+\begin{suggested}{https://github.com/matheconlib/matheconlib/issues/401}
+\begin{theorem}[Redistribution]\label{th:redistribution}\planned{401}\suggestedmark
+Let $S\subseteq\R$ be convex, $T$ convex on $S$, $A$ doubly stochastic of size $n$, and
+$x_1,\dots,x_n\in S$. Then every $(Ax)_i$ lies in $S$ and
+\[
+  \sum_i T\bigl((Ax)_i\bigr)\le\sum_i T(x_i).
+\]
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+Row $i$ of $A$ is a vector of convex weights, so $(Ax)_i\in S$, and Jensen's inequality gives
+$T((Ax)_i)\le\sum_jA_{ij}T(x_j)$. Summing over $i$ and exchanging the sums,
+$\sum_iT((Ax)_i)\le\sum_jT(x_j)\sum_iA_{ij}=\sum_jT(x_j)$, since the columns sum to $1$.
+\end{proof}
+
+The uniform matrix with entries $1/n$ gives Theorem~\ref{th:lower}, and the issue asks for that
+theorem to be derived this way once the general one lands; the upper bound of
+Theorem~\ref{th:upper} keeps its weaker hypothesis. A permutation matrix gives equality. The
+theorem needs neither $T(0)=0$ nor any sign assumption, and the convex set $S$ can be
+$[0,\infty)$ for a tax. It is one direction of the classical link between convex functions and
+majorization, whose full equivalence, like the Lorenz order, is left to a separate design.
+
+\section{Further work}
+
+The issue lists the following as later steps.
+\begin{itemize}
+\item \emph{Marginal rates at the thresholds}, as one-sided derivatives, and the exact increment
+within a bracket.
+\item \emph{Wages or distributed profit.} An owner-manager splits a profit $\pi$ between wages $w$
+and distributions taxed by a corporate schedule $C$ and a flat dividend rate $\delta\le1$. Net
+income is concave in $w$ when $T$ and $C$ are convex, and at an interior optimum the one-sided
+marginal rates satisfy, with $A=1+c$ for a contribution rate $c$ and $y=\pi-Aw$,
+\[
+  1-T'_-(w)\ge A(1-\delta)\bigl(1-C'_+(y)\bigr),\qquad
+  1-T'_+(w)\le A(1-\delta)\bigl(1-C'_-(y)\bigr).
+\]
+With flat rates this is an adaptation of the tax-factor comparison of Miller \cite[§III]{miller}.
+\item \emph{Measures of progression} \cite{musgrave-thin} and the theorem of Jakobsson and Fellman
+\cite{jakobsson,fellman}: a tax reduces inequality in the Lorenz order on every income
+distribution exactly when its average rate is nondecreasing.
+\end{itemize}
+
+\section*{Acknowledgements}
+The design of this work owes most to Bo Cowgill, whose review of issue \#399 fixed the
+representation (tax functions, with bracket schedules as a constructor), the weaker hypothesis of
+the upper splitting bound, the division-free form of the no-trap condition, the worked example,
+and the redistribution follow-up of issue \#401. The Lean code and this note were written with
+the help of a language model (Claude, Anthropic); the author has read and checked them.
+
+\begin{thebibliography}{9}
+\bibitem{fellman} J. Fellman, The effect of transformations of Lorenz curves, \emph{Econometrica}
+  44(4) (1976), 823. \href{https://doi.org/10.2307/1913450}{doi:10.2307/1913450}.
+\bibitem{jakobsson} U. Jakobsson, On the measurement of the degree of progression, \emph{J. Public
+  Econ.} 5(1--2) (1976), 161--168.
+  \href{https://doi.org/10.1016/0047-2727(76)90066-9}{doi:10.1016/0047-2727(76)90066-9}.
+\bibitem{lean4} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language,
+  in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer,
+  2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{matheconlib} matheconlib, a Lean 4 library of mathematical economics,
+  \url{https://github.com/matheconlib/matheconlib}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of
+  the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 2020,
+  367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{miller} M.\,H. Miller, Debt and taxes, \emph{J. Finance} 32(2) (1977), 261--275.
+  \href{https://doi.org/10.1111/j.1540-6261.1977.tb03267.x}{doi:10.1111/j.1540-6261.1977.tb03267.x}.
+\bibitem{musgrave-thin} R.\,A. Musgrave and T. Thin, Income tax progression, 1929--48, \emph{J.
+  Polit. Econ.} 56(6) (1948), 498--514. \href{https://doi.org/10.1086/256742}{doi:10.1086/256742}.
+\end{thebibliography}
+
+\end{document}
