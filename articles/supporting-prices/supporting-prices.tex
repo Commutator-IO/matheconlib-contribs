@@ -36,7 +36,7 @@
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 % Weitzman: fixed commit of the branch of pull request #398 (fork mycaule/matheconlib, weitzman).
-\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/0d445d9d}
+\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/73de9ac}
 \newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\texttt{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
@@ -93,7 +93,7 @@ The converse of Pigou's rule is in a draft pull request (\#392), on the branch
 at commit \href{https://github.com/mycaule/matheconlib/commit/5f3643819be8bfd04064768f9e3705e48a30d159}{\texttt{5f36438}}.
 Weitzman's comparison is in a draft pull request (\#398), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/weitzman}{\texttt{mycaule/weitzman}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/0d445d9d}{\texttt{0d445d9}}. The existence
+at commit \href{https://github.com/mycaule/matheconlib/commit/73de9ac}{\texttt{73de9ac}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -622,16 +622,16 @@ $s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ 
 without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its maximizer, and $\hat p=c_1+c_2\hat q$ for the
 price at which firms supply $\hat q$ without shock.
 
-\begin{theorem}[Weitzman, \WZ{181}{weitzman}]\label{th:weitzman}\inreview{398}
+\begin{theorem}[Weitzman, \WZ{174}{weitzman}]\label{th:weitzman}\inreview{398}
 If $c_2\neq0$, then
 \[
   \mathbb E\,W\bigl(s(\hat p,\theta),\theta\bigr)-\mathbb E\,W(\hat q,\theta)
   =\frac{\sigma^2\,(B''+C'')}{2\,C''^2}.
 \]
 If moreover $b_2+c_2>0$, then $\hat q$ is the best quantity and $\hat p$ the best price
-(\WZ{164}{integral\_\allowbreak welfare\_\allowbreak quantity\_le}, \WZ{171}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If $c_2>0$
+(\WZ{157}{integral\_\allowbreak welfare\_\allowbreak quantity\_le}, \WZ{164}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If $c_2>0$
 and $\sigma^2>0$, the best price is strictly better than the best quantity exactly when
-$b_2<c_2$ (\WZ{191}{integral\_\allowbreak welfare\_\allowbreak quantity\_lt\_iff}).
+$b_2<c_2$ (\WZ{184}{integral\_\allowbreak welfare\_\allowbreak quantity\_lt\_iff}).
 \end{theorem}
 
 \begin{proof}
@@ -644,7 +644,7 @@ $s_0-\theta/c_2$, with $s_0=(p-c_1)/c_2$, and expanding $w$ around $s_0$,
 for a constant $\beta$ (\WZ{115}{welfare\_supply}). The linear term has mean zero and the
 quadratic term has mean $\sigma^2(c_2-b_2)/(2c_2^2)$ (\WZ{132}{integral\_quadratic}), so
 $\mathbb E\,W(s(p,\theta),\theta)=w(s_0)+\sigma^2(c_2-b_2)/(2c_2^2)$
-(\WZ{154}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, and the two expectations differ
+(\WZ{150}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, and the two expectations differ
 by the variance term. The completed square
 $w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ (\WZ{102}{certainWelfare\_le}) gives the optimality
 of $\hat q$ and $\hat p$.
