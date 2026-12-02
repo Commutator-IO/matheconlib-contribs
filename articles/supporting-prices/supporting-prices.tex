@@ -12,7 +12,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 % Lean sources: the merged results (#359, #382, #383) at a fixed commit of matheconlib's main branch.
-\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/e4f975fbed979ebb06e052965fa03d562b24385d}
+\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}
 \newcommand{\capurl}{\mainurl}
 \newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
 \newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
@@ -24,8 +24,8 @@
 \newcommand{\permurl}{\mainurl}
 \newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
-% Joint caps: fixed commit of the branch of pull request #388 (fork mycaule/matheconlib, joint-caps).
-\newcommand{\jcurl}{https://github.com/mycaule/matheconlib/blob/0ae7c6bbd8102aebce209406b5f823332c3b5956}
+% Joint caps (#388): merged, on main.
+\newcommand{\jcurl}{\mainurl}
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
@@ -77,16 +77,13 @@ the text.
 
 \begin{sloppypar}
 \paragraph{Lean code.} The supporting-price theorem and Pigou's rule (pull request \#359), the
-cap (\#382) and the permit market (\#383) are merged in matheconlib:
+cap (\#382), the permit market (\#383) and finitely many caps (\#388) are merged in matheconlib:
 \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{Competition/SupportingPrice.lean}},
 \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Competition/Pigou.lean}},
 \href{\mainurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}},
-\href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}} and their
-examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/e4f975fbed979ebb06e052965fa03d562b24385d}{\texttt{e4f975f}} of the main branch.
-Finitely many caps are in review (pull request \#388), on the branch
-\href{https://github.com/mycaule/matheconlib/tree/joint-caps}{\texttt{mycaule/joint-caps}}: \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}}
-and \href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean}{its example}, at commit
-\href{https://github.com/mycaule/matheconlib/commit/0ae7c6bbd8102aebce209406b5f823332c3b5956}{\texttt{0ae7c6b}}.
+\href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}},
+\href{\mainurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}} and their
+examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}{\texttt{b84aa97}} of the main branch.
 The converse of Pigou's rule is in a draft pull request (\#392), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
 at commit \href{https://github.com/mycaule/matheconlib/commit/b2c0806f0a567b11631d4e98bc6c89404f59775b}{\texttt{b2c0806}}. The existence
@@ -276,9 +273,9 @@ explicit.
 
 Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
 pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
-A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{57}{capFeasibleProfiles}), and
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{54}{capFeasibleProfiles}), and
 it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
-has more welfare (\CAP{61}{capWelfareMaximizers}).
+has more welfare (\CAP{58}{capWelfareMaximizers}).
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
 capped quantity, the price of a permit. Cap charges are signed transfers: the charge
@@ -287,7 +284,7 @@ negative values. Welfare is total benefit minus damage, and the model leaves the
 use of transfers open.
 
 \begin{theorem}[Supporting price under a cap]\label{th:cap}
-(Lean: \CAP{79}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+(Lean: \CAP{82}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
 \item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
@@ -419,7 +416,7 @@ maximizing under the caps} when it is jointly feasible and no jointly feasible p
 welfare (\JC{60}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
 face $p+\sum_k\lambda_kL_k$.
 
-\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}\inreview{388}
+\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}
 \sloppy (Lean: \JC{79}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
 of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
 \begin{enumerate}
