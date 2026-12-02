@@ -16,9 +16,14 @@
 % Pen colours, one per author of the cited Lean code.
 \definecolor{penHua}{RGB}{31,84,160}
 \definecolor{penAguiar}{RGB}{0,120,80}
+\definecolor{penCowgill}{RGB}{150,40,120}
 \newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{#1}}}
 % Statements (head and body, not proofs) are written in their author's pen.
 \newcommand{\thmpen}{penHua}
+% A statement whose content a reviewer specified is in the reviewer's pen, with a margin link
+% to the comment; its Lean links keep the code author's colour.
+\newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
 \newcommand{\byAguiar}[1]{\textcolor{penAguiar}{\texttt{#1}}}
 \newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}
 \newcommand{\capurl}{\mainurl}
@@ -111,7 +116,8 @@ of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not
 flag in the margin; their statements may still change in review.
 Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
 \textcolor{penAguiar}{green} for Victor H. Aguiar; the statements are written in the same
-colours.
+colours. Statements and examples whose content Bo Cowgill specified in his reviews are in
+\textcolor{penCowgill}{purple}, with a link in the margin to the review comment.
 Each Lean name below links to its declaration.
 \end{sloppypar}
 
@@ -161,10 +167,12 @@ Adding the hypothesis $D(\agg a)+p(\agg a')-p(\agg a)\le D(\agg a')$, the terms 
 we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
 \end{proof}
 
-\begin{theorem}[Supporting price, \SPm{126}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#issuecomment-7249755246}
+\begin{theorem}[Supporting price, \SPm{126}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}\suggestedmark
 Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
 profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
 \end{theorem}
+\end{suggested}
 
 \begin{proof}
 $a$ is feasible since each $a_i$ is a response. For a feasible $a'$, $\agg a'\in S$, and
@@ -275,11 +283,13 @@ are concave, so conversely every welfare-maximizing profile responds to the unit
 (\PCX{75}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
 \end{example}
 
-\begin{example}[Total zero, \EXP{58}{zeroTotalProblem}]
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#discussion_r4729753469}
+\begin{example}[Total zero, \EXP{58}{zeroTotalProblem}]\suggestedmark
 Benefits $-x$ and damage $D(T)=T^2/2$. The right derivative at $0$ is $0$, every firm responds to
 $\tau=0$ with $0$, and the zero profile is welfare maximizing: the rule applies at the boundary of
 the domain of totals.
 \end{example}
+\end{suggested}
 
 \begin{example}[Weighted contributions, \EXS{33}{weightedProblem}]
 Two firms with contributions $c_0(x)=x$ and $c_1(x)=2x$ (a unit of firm $1$'s emission does twice
@@ -304,7 +314,8 @@ $\lambda L(\agg a)$ can be negative even at a positive price $\lambda$, since $L
 negative values. Welfare is total benefit minus damage, and the model leaves the recipient and
 use of transfers open.
 
-\begin{theorem}[Supporting price under a cap]\label{th:cap}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/issues/356\#issuecomment-7262502873}
+\begin{theorem}[Supporting price under a cap]\label{th:cap}\suggestedmark
 (Lean: \CAP{82}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
@@ -314,6 +325,7 @@ use of transfers open.
 \end{enumerate}
 Then $a$ is welfare maximizing under the cap.
 \end{theorem}
+\end{suggested}
 
 \begin{proof}
 Write $z=\agg a$ and consider the damage updated by the cap,
@@ -393,7 +405,8 @@ $\lambda=0$, below the cap. Complementary slackness holds in both cases.}
 The support set matters when the damage is not convex on all of $E$. The last example has a
 damage that saturates, supported by the charge only on the aggregates the cap allows.
 
-\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/382\#discussion_r4749118018}
+\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]\suggestedmark
 One firm emits $x\ge 0$ with benefit $4x-x^2/2$, the damage is $D(z)=\min(z,1)$, the damage
 charge is $p(z)=z$, and the cap is $L(z)=2z\le 2$. At the cap price $\lambda=1$ the firm pays
 $p+\lambda L=3$ per unit and emits $1$; the cap binds. The charge supports $D$ at $1$ on
@@ -402,6 +415,7 @@ meeting the cap, so Theorem~\ref{th:cap} applies with $S=(-\infty,1]$. It does n
 all of $\R$ (\CAPX{108}{not\_supportsOn\_univ\_oneFirmCapProblem}): at $z=2$ the support
 inequality reads $D(1)+(2-1)=2\le 1=D(2)$, which is false (Figure~\ref{fig:restricted}).
 \end{example}
+\end{suggested}
 
 \begin{figure}[ht]
 \centering
@@ -437,7 +451,8 @@ maximizing under the caps} when it is jointly feasible and no jointly feasible p
 welfare (\JC{60}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
 face $p+\sum_k\lambda_kL_k$.
 
-\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/issues/356\#issuecomment-7300867113}
+\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}\suggestedmark
 \sloppy (Lean: \JC{79}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
 of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
 \begin{enumerate}
@@ -447,6 +462,7 @@ of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
 and let $p$ support $D$ at $\agg a$ on a set $S$ containing the aggregate of every jointly
 feasible profile. Then $a$ is welfare maximizing under the caps.
 \end{theorem}
+\end{suggested}
 
 \begin{proof}
 Write $z=\agg a$ and let $a'$ be jointly feasible, with $z'=\agg a'$. For each $k$, the cap and
@@ -480,11 +496,13 @@ slackness holds on both links, in its two forms. Theorem~\ref{th:jointcaps} give
 maximization among the flows meeting both capacities (Figure~\ref{fig:network}).
 
 \begin{sloppypar}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/388\#discussion_r4761450309}\color{penCowgill}\suggestedmark
 A second check prices both links (\JCX{134}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}).
 At the link prices $(1/2,1)$ route~$0$ pays $3/2$ and route~$1$ pays $1/2$ per unit of flow
 (\JCX{109}{tightLinkPrice\_\allowbreak contribution}), so the operators choose the flows $(1/2,3/2)$. With
 capacities $(2,1/2)$ both links are used to capacity (\JCX{128}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}),
 both terms of the combined charge are positive, and the theorem again gives welfare maximization.
+\end{suggested}
 \end{sloppypar}
 \end{example}
 
@@ -553,11 +571,13 @@ is a permit equilibrium only if it also meets $b$ and complementary slackness. T
 price and lets the quantity follow; the cap fixes an upper bound on the quantity and lets the
 market find the price. At a zero permit price, emissions can be below the cap.
 
-\begin{theorem}[Montgomery, least cost, \PM{83}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/383\#discussion_r4749252530}
+\begin{theorem}[Montgomery, least cost, \PM{83}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}\suggestedmark
 A permit equilibrium is cap-feasible (\PM{76}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles})
 and maximizes total benefit $\sum_i b_i(a_i)$ among the cap-feasible profiles. This holds whatever
 the damage $D$.
 \end{theorem}
+\end{suggested}
 
 \begin{proof}
 Total benefit is the welfare of the same firms with no damage. Apply Theorem~\ref{th:cap} to that
@@ -680,7 +700,8 @@ $c_2<b_2$, every price gives at most the best price, strictly below $\hat q$. Co
 at $q=\hat q$ or $p=\hat p$ forces the sign of $c_2-b_2$.
 \end{proof}
 
-\begin{example}
+\begin{suggested}{https://github.com/matheconlib/matheconlib/pull/398\#discussion_r4770073955}
+\begin{example}\suggestedmark
 Take a shock of $\pm1$ with equal probabilities, so $\sigma^2=1$, and
 $(b_1,b_2,c_1,c_2)=(4,1,0,2)$ (\WZ{272}{steepCost}). The best price beats the best quantity by
 $1/8$ (\WZ{280}{steepCost\_\allowbreak expected\_\allowbreak welfare\_gap}) and every quantity
@@ -688,6 +709,7 @@ $1/8$ (\WZ{280}{steepCost\_\allowbreak expected\_\allowbreak welfare\_gap}) and 
 price (\WZ{298}{steepBenefit\_\allowbreak quantity\_lt}); with $b_2=2$ the two tie
 (\WZ{307}{balanced\_\allowbreak expected\_\allowbreak welfare\_gap}).
 \end{example}
+\end{suggested}
 
 Under a price, output moves with the shock: firms produce less when costs are high and more when
 they are low. Steep costs ($c_2$ large) keep that movement small and make it valuable; steep
