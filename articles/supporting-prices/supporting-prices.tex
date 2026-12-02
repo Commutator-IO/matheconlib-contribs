@@ -5,6 +5,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
 \usepackage{xcolor}
+\usepackage{etoolbox}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 
@@ -16,6 +17,8 @@
 \definecolor{penHua}{RGB}{31,84,160}
 \definecolor{penAguiar}{RGB}{0,120,80}
 \newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{#1}}}
+% Statements (head and body, not proofs) are written in their author's pen.
+\newcommand{\thmpen}{penHua}
 \newcommand{\byAguiar}[1]{\textcolor{penAguiar}{\texttt{#1}}}
 \newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}
 \newcommand{\capurl}{\mainurl}
@@ -55,6 +58,9 @@
 \newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\forcsvlist{\listadd\pennedenvs}{theorem,proposition,lemma,corollary,definition,example,remark}
+\renewcommand*{\do}[1]{\AtBeginEnvironment{#1}{\color{\thmpen}}}
+\dolistloop{\pennedenvs}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\lean}[1]{\texttt{#1}}
@@ -104,7 +110,8 @@ commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
 Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
-\textcolor{penAguiar}{green} for Victor H. Aguiar.
+\textcolor{penAguiar}{green} for Victor H. Aguiar; the statements are written in the same
+colours.
 Each Lean name below links to its declaration.
 \end{sloppypar}
 
@@ -689,6 +696,7 @@ restricted to be nonnegative, and the benefit carries no shock; an additive bene
 independent of output would not change the comparison.
 
 \section{Existence of supporting prices}\label{sec:existence}
+\renewcommand{\thmpen}{penAguiar}
 
 The theorems above take a price as given and conclude optimality. Whether a supporting price
 exists at all is a different question. Victor H. Aguiar answered it in pull request \#373, with a
@@ -795,6 +803,7 @@ The existence of cap prices in Theorems~\ref{th:cap} and~\ref{th:jointcaps} woul
 argument of the same kind, applied to the jointly feasible profiles: a Karush--Kuhn--Tucker theorem
 for finitely many linear constraints. It is not formalized yet.
 
+\renewcommand{\thmpen}{penHua}
 \section{Open questions}
 
 The issue lists the existence of the cap prices as open. Weitzman's comparison is formalized
