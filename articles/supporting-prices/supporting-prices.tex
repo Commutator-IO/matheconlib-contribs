@@ -32,9 +32,12 @@
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\texttt{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
-\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/b2c0806f0a567b11631d4e98bc6c89404f59775b}
+\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/5f3643819be8bfd04064768f9e3705e48a30d159}
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
+% Weitzman: fixed commit of the branch of pull request #398 (fork mycaule/matheconlib, weitzman).
+\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/0d445d9d}
+\newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\texttt{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
@@ -65,7 +68,8 @@
 This note explains the mathematics formalized in Lean~4 \cite{lean4} in the library matheconlib \cite{matheconlib}, which builds on Mathlib \cite{mathlib}, under issue
 \#356: a supporting-price theorem for an aggregate externality (pull request \#359), Pigou's rule as
 its scalar specialization (\#359) with its converse under concave benefits (\#392), a linear cap on the aggregate with a cap price and
-complementary slackness (\#382), its extension to finitely many caps (\#388), the competitive permit market of Montgomery (\#383), and
+complementary slackness (\#382), its extension to finitely many caps (\#388), the competitive permit market of Montgomery (\#383), Weitzman's comparison of prices and
+quantities (\#398), and
 Victor H. Aguiar's characterization of when a common supporting price exists (\#373). The
 economics is classical
 \cite{pigou,montgomery,baumol-oates}. The formalization states it with minimal, explicit
@@ -86,7 +90,10 @@ cap (\#382), the permit market (\#383) and finitely many caps (\#388) are merged
 examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}{\texttt{b84aa97}} of the main branch.
 The converse of Pigou's rule is in a draft pull request (\#392), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/b2c0806f0a567b11631d4e98bc6c89404f59775b}{\texttt{b2c0806}}. The existence
+at commit \href{https://github.com/mycaule/matheconlib/commit/5f3643819be8bfd04064768f9e3705e48a30d159}{\texttt{5f36438}}.
+Weitzman's comparison is in a draft pull request (\#398), on the branch
+\href{https://github.com/mycaule/matheconlib/tree/weitzman}{\texttt{mycaule/weitzman}},
+at commit \href{https://github.com/mycaule/matheconlib/commit/0d445d9d}{\texttt{0d445d9}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -224,7 +231,7 @@ applies.
 In Lean, scalar welfare, responses and support are defined through the general notions, and
 the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
-\begin{theorem}[Converse of Pigou's rule, \PC{221}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
+\begin{theorem}[Converse of Pigou's rule, \PC{218}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
 Let every benefit $B_i$ be concave on $[0,\infty)$, and let $D$ have derivative $\tau$ within
 $[0,\infty)$ at $S=\sum_i e_i$. If $e$ is welfare maximizing, every firm responds to the charge
 $\tau$. No convexity of $D$ is needed.
@@ -243,7 +250,7 @@ $S+t(x-y)$ stay in $[0,\infty)$. Hence $B_i(x)-\tau x\le B_i(y)-\tau y$.
 
 With a convex damage as well, Pigou's rule and its converse give an equivalence: a profile is a
 response to the marginal damage at its own total exactly when it is welfare maximizing
-(\PC{253}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
+(\PC{248}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
 across deviations, as in the corollary.
 
 \begin{example}[A firm at zero, \EXP{35}{twoFirmProblem}]
@@ -598,6 +605,57 @@ related existence of a common supporting price. Banking, uncertainty about abate
 market power are also left out.
 \end{remark}
 
+\section{Prices versus quantities}\label{sec:weitzman}
+
+Under certainty, a charge and a cap reach the same allocation (Section~\ref{sec:permits}). Weitzman
+\cite{weitzman} showed that they differ when the regulator does not know the firms' costs. The
+example \WZ{53}{Weitzman.Model} takes his linear--quadratic case: output $q\in\mathbb R$ has
+benefit $B(q)=b_1q-\tfrac{b_2}{2}q^2$ and cost $C(q,\theta)=(c_1+\theta)q+\tfrac{c_2}{2}q^2$, so
+$B''=-b_2$ and $C''=c_2$. The cost shock $\theta$ is a real random variable on a probability space,
+square integrable, with mean zero and variance $\sigma^2$; firms observe it, the regulator does
+not. Welfare is $W(q,\theta)=B(q)-C(q,\theta)$.
+
+Under a \emph{quantity}, the regulator fixes $q$ before $\theta$ is known. Under a \emph{price}, it
+fixes $p$, and firms then supply where marginal cost equals $p$,
+$s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ when $c_2>0$
+(\WZ{91}{isMaxOn\_supply}). Write $w(q)=W(q,0)=(b_1-c_1)q-\tfrac{b_2+c_2}{2}q^2$ for welfare
+without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its maximizer, and $\hat p=c_1+c_2\hat q$ for the
+price at which firms supply $\hat q$ without shock.
+
+\begin{theorem}[Weitzman, \WZ{181}{weitzman}]\label{th:weitzman}\inreview{398}
+If $c_2\neq0$, then
+\[
+  \mathbb E\,W\bigl(s(\hat p,\theta),\theta\bigr)-\mathbb E\,W(\hat q,\theta)
+  =\frac{\sigma^2\,(B''+C'')}{2\,C''^2}.
+\]
+If moreover $b_2+c_2>0$, then $\hat q$ is the best quantity and $\hat p$ the best price
+(\WZ{164}{integral\_\allowbreak welfare\_\allowbreak quantity\_le}, \WZ{171}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If $c_2>0$
+and $\sigma^2>0$, the best price is strictly better than the best quantity exactly when
+$b_2<c_2$ (\WZ{191}{integral\_\allowbreak welfare\_\allowbreak quantity\_lt\_iff}).
+\end{theorem}
+
+\begin{proof}
+Since $W(q,\theta)=w(q)-\theta q$ and $\mathbb E\theta=0$, a quantity gives
+$\mathbb E\,W(q,\theta)=w(q)$ (\WZ{143}{integral\_welfare\_quantity}). A price gives the output
+$s_0-\theta/c_2$, with $s_0=(p-c_1)/c_2$, and expanding $w$ around $s_0$,
+\[
+  W\bigl(s(p,\theta),\theta\bigr)=w(s_0)+\beta\,\theta+\frac{c_2-b_2}{2c_2^2}\,\theta^2
+\]
+for a constant $\beta$ (\WZ{115}{welfare\_supply}). The linear term has mean zero and the
+quadratic term has mean $\sigma^2(c_2-b_2)/(2c_2^2)$ (\WZ{132}{integral\_quadratic}), so
+$\mathbb E\,W(s(p,\theta),\theta)=w(s_0)+\sigma^2(c_2-b_2)/(2c_2^2)$
+(\WZ{154}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, and the two expectations differ
+by the variance term. The completed square
+$w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ (\WZ{102}{certainWelfare\_le}) gives the optimality
+of $\hat q$ and $\hat p$.
+\end{proof}
+
+Under a price, output moves with the shock: firms produce less when costs are high and more when
+they are low. Steep costs ($c_2$ large) keep that movement small and make it valuable; steep
+benefits ($b_2$ large) make the welfare lost by moving away from $\hat q$ outweigh it. Output is not
+restricted to be nonnegative, as in Weitzman's quadratic approximation, and the benefit carries no
+shock; an additive benefit shock independent of output would not change the comparison.
+
 \section{Existence of supporting prices}\label{sec:existence}
 
 The theorems above take a price as given and conclude optimality. Whether a supporting price
@@ -707,8 +765,9 @@ for finitely many linear constraints. It is not formalized yet.
 
 \section{Open questions}
 
-The issue lists the following as open: the existence of the cap prices, and Weitzman's comparison of prices and quantities under uncertainty
-\cite{weitzman}.
+The issue lists the existence of the cap prices as open. Weitzman's comparison is formalized
+only for linear--quadratic primitives; a version for general $B$ and $C$, through their
+second-order expansions, would need a statement of the approximation.
 
 \section*{Acknowledgements}
 The design of this work owes most to Bo Cowgill, whose reviews on issue \#356 and pull requests
@@ -729,12 +788,13 @@ checked them.
   Oxford University Press, 1995, ch.~11.
 \bibitem{matheconlib} matheconlib, a Lean~4 library of mathematical economics,
   \url{https://github.com/matheconlib/matheconlib}: issues \#356 and \#385, pull requests \#359, \#373, \#382,
-  \#383, \#388 and \#392; modules of \texttt{MathEconLib.Competition}:
+  \#383, \#388, \#392 and \#398; modules of \texttt{MathEconLib.Competition}:
   \href{\mainurl/MathEconLib/Competition/SupportingPrice.lean}{\texttt{SupportingPrice}},
   \href{\mainurl/MathEconLib/Competition/Pigou.lean}{\texttt{Pigou}},
   \href{\capurl/MathEconLib/Competition/Cap.lean}{\texttt{Cap}},
   \href{\jcurl/MathEconLib/Competition/JointCaps.lean}{\texttt{JointCaps}},
   \href{\permurl/MathEconLib/Competition/Permits.lean}{\texttt{Permits}},
+  \href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean}{\texttt{Weitzman}} (examples),
   \href{\fsurl/MathEconLib/Competition/FirmSupport.lean}{\texttt{FirmSupport}} and
   \href{\fsurl/MathEconLib/Competition/PriceSupportAlternative.lean}{\texttt{PriceSupportAlternative}};
   \href{\fsurl/MathEconLib/Firm/PriceSupport.lean}{\texttt{MathEconLib.Firm.PriceSupport}}.
