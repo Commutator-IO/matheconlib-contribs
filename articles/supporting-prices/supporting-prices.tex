@@ -17,6 +17,7 @@
 \definecolor{penHua}{RGB}{31,84,160}
 \definecolor{penAguiar}{RGB}{0,120,80}
 \definecolor{penCowgill}{RGB}{150,40,120}
+\definecolor{penChen}{RGB}{170,30,30}
 \newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{#1}}}
 % Statements (head and body, not proofs) are written in their author's pen.
 \newcommand{\thmpen}{penHua}
@@ -24,8 +25,9 @@
 % to the comment; its Lean links keep the code author's colour.
 \newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
 \newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
+\newcommand{\reviewedmark}{\marginpar{\raggedright\footnotesize\href{https://github.com/matheconlib/matheconlib/pull/382\#pullrequestreview-6135560651}{\textcolor{penChen}{Formal review: Ruiz Chen}}}}
 \newcommand{\byAguiar}[1]{\textcolor{penAguiar}{\texttt{#1}}}
-\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}
+\newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/08f2cc293912f31c2225812afe73a3b911433927}
 \newcommand{\capurl}{\mainurl}
 \newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\byHua{#2}}}
 \newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\byHua{#2}}}
@@ -48,8 +50,8 @@
 \newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/5f3643819be8bfd04064768f9e3705e48a30d159}
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
-% Weitzman: fixed commit of the branch of pull request #398 (fork mycaule/matheconlib, weitzman).
-\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/e65548367ed0cc9a009f5fa380e2d06e4659bc21}
+% Weitzman: merged in pull request #398.
+\newcommand{\wzurl}{\mainurl}
 \newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\byHua{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
@@ -103,13 +105,11 @@ cap (\#382), the permit market (\#383) and finitely many caps (\#388) are merged
 \href{\mainurl/MathEconLib/Competition/Cap.lean}{\texttt{Competition/Cap.lean}},
 \href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}},
 \href{\mainurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}} and their
-examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}{\texttt{b84aa97}} of the main branch.
+examples, with \href{\mainurl/MathEconLibExamples/Competition/Weitzman.lean}{\texttt{Competition/Weitzman.lean}} among the examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/08f2cc293912f31c2225812afe73a3b911433927}{\texttt{08f2cc2}} of the main branch.
 The converse of Pigou's rule is in a draft pull request (\#392), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
 at commit \href{https://github.com/mycaule/matheconlib/commit/5f3643819be8bfd04064768f9e3705e48a30d159}{\texttt{5f36438}}.
-Weitzman's comparison is in review in pull request \#398, on the branch
-\href{https://github.com/mycaule/matheconlib/tree/weitzman}{\texttt{mycaule/weitzman}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/e65548367ed0cc9a009f5fa380e2d06e4659bc21}{\texttt{e655483}}. The existence
+Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -117,7 +117,8 @@ flag in the margin; their statements may still change in review.
 Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
 \textcolor{penAguiar}{green} for Victor H. Aguiar; the statements are written in the same
 colours. Statements and examples whose content Bo Cowgill specified in his reviews are in
-\textcolor{penCowgill}{purple}, with a link in the margin to the review comment.
+\textcolor{penCowgill}{purple}, with a link in the margin to the review comment. A \textcolor{penChen}{red} margin note marks
+the statements of pull request \#382, which Ruiz Chen approved in his formal review.
 Each Lean name below links to its declaration.
 \end{sloppypar}
 
@@ -315,7 +316,7 @@ negative values. Welfare is total benefit minus damage, and the model leaves the
 use of transfers open.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/issues/356\#issuecomment-7262502873}
-\begin{theorem}[Supporting price under a cap]\label{th:cap}\suggestedmark
+\begin{theorem}[Supporting price under a cap]\label{th:cap}\suggestedmark\reviewedmark
 (Lean: \CAP{82}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
@@ -355,7 +356,7 @@ privately attainable aggregates and support on the cap-feasible ones only.
 The Lean proof follows these steps: it applies Lemma~\ref{lem:cmp} to a copy of the problem whose
 damage is $D_\lambda$, then two lines of arithmetic carry the inequality back to $W$.
 
-\begin{example}[Binding and slack caps, \CAPX{39}{twoFirmCapProblem}]
+\begin{example}[Binding and slack caps, \CAPX{39}{twoFirmCapProblem}]\reviewedmark
 Two firms with benefit $2x-x^2/2$, no damage, and a cap on total emissions. At permit price
 $\lambda\le 2$ each firm responds with $2-\lambda$.
 \begin{itemize}
@@ -406,7 +407,7 @@ The support set matters when the damage is not convex on all of $E$. The last ex
 damage that saturates, supported by the charge only on the aggregates the cap allows.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/382\#discussion_r4749118018}
-\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]\suggestedmark
+\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]\suggestedmark\reviewedmark
 One firm emits $x\ge 0$ with benefit $4x-x^2/2$, the damage is $D(z)=\min(z,1)$, the damage
 charge is $p(z)=z$, and the cap is $L(z)=2z\le 2$. At the cap price $\lambda=1$ the firm pays
 $p+\lambda L=3$ per unit and emits $1$; the cap binds. The charge supports $D$ at $1$ on
@@ -658,7 +659,7 @@ $s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ 
 without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its stationary point, and $\hat p=c_1+c_2\hat q$
 for the price at which firms supply $\hat q$ without shock.
 
-\begin{proposition}[\WZ{200}{expected\_\allowbreak welfare\_\allowbreak gap\_eq}]\label{prop:wzgap}\inreview{398}
+\begin{proposition}[\WZ{200}{expected\_\allowbreak welfare\_\allowbreak gap\_eq}]\label{prop:wzgap}
 If $c_2\neq0$, then
 \[
   \mathbb E\,W\bigl(s(\hat p,\theta),\theta\bigr)-\mathbb E\,W(\hat q,\theta)
@@ -672,7 +673,7 @@ The identity says nothing yet about the best instruments. Reading $\hat q$ and $
 needs firms that maximize profit, $c_2>0$, and a regulator whose expected welfare has a maximum,
 $b_2+c_2>0$.
 
-\begin{theorem}[Weitzman, \WZ{219}{weitzman}]\label{th:weitzman}\inreview{398}
+\begin{theorem}[Weitzman, \WZ{219}{weitzman}]\label{th:weitzman}
 Let $c_2>0$ and $b_2+c_2>0$. Then $\hat q$ is the best quantity and $\hat p$ the best price
 (\WZ{174}{integral\_\allowbreak welfare\_\allowbreak quantity\_le},
 \WZ{181}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If moreover $\sigma^2>0$, the best
