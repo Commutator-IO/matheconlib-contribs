@@ -36,7 +36,7 @@
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
 % Weitzman: fixed commit of the branch of pull request #398 (fork mycaule/matheconlib, weitzman).
-\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/73de9ac}
+\newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/e65548367ed0cc9a009f5fa380e2d06e4659bc21}
 \newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\texttt{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
@@ -91,9 +91,9 @@ examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/b84a
 The converse of Pigou's rule is in a draft pull request (\#392), on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
 at commit \href{https://github.com/mycaule/matheconlib/commit/5f3643819be8bfd04064768f9e3705e48a30d159}{\texttt{5f36438}}.
-Weitzman's comparison is in a draft pull request (\#398), on the branch
+Weitzman's comparison is in review in pull request \#398, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/weitzman}{\texttt{mycaule/weitzman}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/73de9ac}{\texttt{73de9ac}}. The existence
+at commit \href{https://github.com/mycaule/matheconlib/commit/e65548367ed0cc9a009f5fa380e2d06e4659bc21}{\texttt{e655483}}. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
@@ -609,52 +609,77 @@ market power are also left out.
 
 Under certainty, a charge and a cap reach the same allocation (Section~\ref{sec:permits}). Weitzman
 \cite{weitzman} showed that they differ when the regulator does not know the firms' costs. The
-example \WZ{53}{Weitzman.Model} takes his linear--quadratic case: output $q\in\mathbb R$ has
+example \WZ{67}{Weitzman.Model} takes the case where his second-order approximation
+\cite[§III, (20)]{weitzman} is exact: output $q\in\mathbb R$ has
 benefit $B(q)=b_1q-\tfrac{b_2}{2}q^2$ and cost $C(q,\theta)=(c_1+\theta)q+\tfrac{c_2}{2}q^2$, so
 $B''=-b_2$ and $C''=c_2$. The cost shock $\theta$ is a real random variable on a probability space,
 square integrable, with mean zero and variance $\sigma^2$; firms observe it, the regulator does
-not. Welfare is $W(q,\theta)=B(q)-C(q,\theta)$.
+not. Payments at a price are transfers between consumers and firms, so welfare is benefit minus
+resource cost, $W(q,\theta)=B(q)-C(q,\theta)$.
 
 Under a \emph{quantity}, the regulator fixes $q$ before $\theta$ is known. Under a \emph{price}, it
 fixes $p$, and firms then supply where marginal cost equals $p$,
 $s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ when $c_2>0$
-(\WZ{91}{isMaxOn\_supply}). Write $w(q)=W(q,0)=(b_1-c_1)q-\tfrac{b_2+c_2}{2}q^2$ for welfare
-without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its maximizer, and $\hat p=c_1+c_2\hat q$ for the
-price at which firms supply $\hat q$ without shock.
+(\WZ{107}{isMaxOn\_supply}). Write $w(q)=W(q,0)=(b_1-c_1)q-\tfrac{b_2+c_2}{2}q^2$ for welfare
+without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its stationary point, and $\hat p=c_1+c_2\hat q$
+for the price at which firms supply $\hat q$ without shock.
 
-\begin{theorem}[Weitzman, \WZ{174}{weitzman}]\label{th:weitzman}\inreview{398}
+\begin{proposition}[\WZ{200}{expected\_\allowbreak welfare\_\allowbreak gap\_eq}]\label{prop:wzgap}\inreview{398}
 If $c_2\neq0$, then
 \[
   \mathbb E\,W\bigl(s(\hat p,\theta),\theta\bigr)-\mathbb E\,W(\hat q,\theta)
   =\frac{\sigma^2\,(B''+C'')}{2\,C''^2}.
 \]
-If moreover $b_2+c_2>0$, then $\hat q$ is the best quantity and $\hat p$ the best price
-(\WZ{157}{integral\_\allowbreak welfare\_\allowbreak quantity\_le}, \WZ{164}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If $c_2>0$
-and $\sigma^2>0$, the best price is strictly better than the best quantity exactly when
-$b_2<c_2$ (\WZ{184}{integral\_\allowbreak welfare\_\allowbreak quantity\_lt\_iff}).
+More generally, any price $p$ beats the quantity $(p-c_1)/c_2$ it induces without shock by the same
+amount (\WZ{190}{integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak sub\_quantity}).
+\end{proposition}
+
+The identity says nothing yet about the best instruments. Reading $\hat q$ and $\hat p$ that way
+needs firms that maximize profit, $c_2>0$, and a regulator whose expected welfare has a maximum,
+$b_2+c_2>0$.
+
+\begin{theorem}[Weitzman, \WZ{219}{weitzman}]\label{th:weitzman}\inreview{398}
+Let $c_2>0$ and $b_2+c_2>0$. Then $\hat q$ is the best quantity and $\hat p$ the best price
+(\WZ{174}{integral\_\allowbreak welfare\_\allowbreak quantity\_le},
+\WZ{181}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If moreover $\sigma^2>0$, the best
+price beats every quantity exactly when $b_2<c_2$, and the best quantity beats every price exactly
+when $c_2<b_2$ (\WZ{229}{forall\_\allowbreak integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak lt\_iff}).
 \end{theorem}
 
 \begin{proof}
 Since $W(q,\theta)=w(q)-\theta q$ and $\mathbb E\theta=0$, a quantity gives
-$\mathbb E\,W(q,\theta)=w(q)$ (\WZ{143}{integral\_welfare\_quantity}). A price gives the output
-$s_0-\theta/c_2$, with $s_0=(p-c_1)/c_2$, and expanding $w$ around $s_0$,
+$\mathbb E\,W(q,\theta)=w(q)$ (\WZ{159}{integral\_welfare\_quantity}); this needs only $\theta$
+integrable. A price gives the output $s_0-\theta/c_2$, with $s_0=(p-c_1)/c_2$, and expanding $w$
+around $s_0$,
 \[
   W\bigl(s(p,\theta),\theta\bigr)=w(s_0)+\beta\,\theta+\frac{c_2-b_2}{2c_2^2}\,\theta^2
 \]
-for a constant $\beta$ (\WZ{115}{welfare\_supply}). The linear term has mean zero and the
-quadratic term has mean $\sigma^2(c_2-b_2)/(2c_2^2)$ (\WZ{132}{integral\_quadratic}), so
+for a constant $\beta$ (\WZ{131}{welfare\_supply}). The linear term has mean zero and the
+quadratic term has mean $\sigma^2(c_2-b_2)/(2c_2^2)$, so
 $\mathbb E\,W(s(p,\theta),\theta)=w(s_0)+\sigma^2(c_2-b_2)/(2c_2^2)$
-(\WZ{150}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, and the two expectations differ
-by the variance term. The completed square
-$w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ (\WZ{102}{certainWelfare\_le}) gives the optimality
-of $\hat q$ and $\hat p$.
+(\WZ{167}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, which gives
+Proposition~\ref{prop:wzgap}. The completed square
+$w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ (\WZ{118}{certainWelfare\_le}) gives the optimality
+of $\hat q$ and $\hat p$. When $b_2<c_2$ and $\sigma^2>0$, every quantity $q$ gives at most
+$\mathbb E\,W(\hat q,\theta)$, which is strictly below the best price by the proposition; when
+$c_2<b_2$, every price gives at most the best price, strictly below $\hat q$. Conversely, testing
+at $q=\hat q$ or $p=\hat p$ forces the sign of $c_2-b_2$.
 \end{proof}
+
+\begin{example}
+Take a shock of $\pm1$ with equal probabilities, so $\sigma^2=1$, and
+$(b_1,b_2,c_1,c_2)=(4,1,0,2)$ (\WZ{272}{steepCost}). The best price beats the best quantity by
+$1/8$ (\WZ{280}{steepCost\_\allowbreak expected\_\allowbreak welfare\_gap}) and every quantity
+(\WZ{289}{steepCost\_price\_lt}). With $b_2=3$ the ranking reverses: the best quantity beats every
+price (\WZ{298}{steepBenefit\_\allowbreak quantity\_lt}); with $b_2=2$ the two tie
+(\WZ{307}{balanced\_\allowbreak expected\_\allowbreak welfare\_gap}).
+\end{example}
 
 Under a price, output moves with the shock: firms produce less when costs are high and more when
 they are low. Steep costs ($c_2$ large) keep that movement small and make it valuable; steep
 benefits ($b_2$ large) make the welfare lost by moving away from $\hat q$ outweigh it. Output is not
-restricted to be nonnegative, as in Weitzman's quadratic approximation, and the benefit carries no
-shock; an additive benefit shock independent of output would not change the comparison.
+restricted to be nonnegative, and the benefit carries no shock; an additive benefit shock
+independent of output would not change the comparison.
 
 \section{Existence of supporting prices}\label{sec:existence}
 
