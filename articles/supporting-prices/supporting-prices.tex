@@ -12,32 +12,37 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 % Lean sources: the merged results (#359, #382, #383) at a fixed commit of matheconlib's main branch.
+% Pen colours, one per author of the cited Lean code.
+\definecolor{penHua}{RGB}{31,84,160}
+\definecolor{penAguiar}{RGB}{0,120,80}
+\newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{#1}}}
+\newcommand{\byAguiar}[1]{\textcolor{penAguiar}{\texttt{#1}}}
 \newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/b84aa97d6bbd9af432565dee0616ad15b4c8edb2}
 \newcommand{\capurl}{\mainurl}
-\newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
-\newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
-\newcommand{\PG}[2]{\href{\mainurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
-\newcommand{\EXP}[2]{\href{\mainurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
-\newcommand{\EXS}[2]{\href{\mainurl/MathEconLibExamples/Competition/SupportingPrice.lean\#L#1}{\texttt{#2}}}
-\newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\texttt{#2}}}
-\newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\texttt{#2}}}
+\newcommand{\SPm}[2]{\href{\mainurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\byHua{#2}}}
+\newcommand{\SPb}[2]{\href{\capurl/MathEconLib/Competition/SupportingPrice.lean\#L#1}{\byHua{#2}}}
+\newcommand{\PG}[2]{\href{\mainurl/MathEconLib/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
+\newcommand{\EXP}[2]{\href{\mainurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
+\newcommand{\EXS}[2]{\href{\mainurl/MathEconLibExamples/Competition/SupportingPrice.lean\#L#1}{\byHua{#2}}}
+\newcommand{\CAP}[2]{\href{\capurl/MathEconLib/Competition/Cap.lean\#L#1}{\byHua{#2}}}
+\newcommand{\CAPX}[2]{\href{\capurl/MathEconLibExamples/Competition/Cap.lean\#L#1}{\byHua{#2}}}
 \newcommand{\permurl}{\mainurl}
-\newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\texttt{#2}}}
-\newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\texttt{#2}}}
+\newcommand{\PM}[2]{\href{\permurl/MathEconLib/Competition/Permits.lean\#L#1}{\byHua{#2}}}
+\newcommand{\PMX}[2]{\href{\permurl/MathEconLibExamples/Competition/Permits.lean\#L#1}{\byHua{#2}}}
 % Joint caps (#388): merged, on main.
 \newcommand{\jcurl}{\mainurl}
-\newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
-\newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\texttt{#2}}}
+\newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
+\newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
-\newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\texttt{#3}}}
+\newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
 \newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/5f3643819be8bfd04064768f9e3705e48a30d159}
-\newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
-\newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\texttt{#2}}}
+\newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
+\newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 % Weitzman: fixed commit of the branch of pull request #398 (fork mycaule/matheconlib, weitzman).
 \newcommand{\wzurl}{https://github.com/mycaule/matheconlib/blob/e65548367ed0cc9a009f5fa380e2d06e4659bc21}
-\newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\texttt{#2}}}
+\newcommand{\WZ}[2]{\href{\wzurl/MathEconLibExamples/Competition/Weitzman.lean\#L#1}{\byHua{#2}}}
 % Margin flag for results whose pull request is not merged yet.
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
@@ -98,6 +103,8 @@ results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull r
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
+Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
+\textcolor{penAguiar}{green} for Victor H. Aguiar.
 Each Lean name below links to its declaration.
 \end{sloppypar}
 
