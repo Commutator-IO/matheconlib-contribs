@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Pen colours, one per author; a statement whose content a reviewer specified is in the
+% reviewer's pen, with a margin link to the comment. Lean links keep the code author's colour.
+\definecolor{penHua}{RGB}{31,84,160}
+\definecolor{penCowgill}{RGB}{150,40,120}
+% Long Lean names may break after an underscore or a dot.
+\newcommand{\brkus}{\textunderscore\allowbreak}
+\newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{\let\_\brkus#1}}}
+\newcommand{\thmpen}{penHua}
+\newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
+\newcommand{\review}{https://github.com/matheconlib/matheconlib/issues/588\#issuecomment-7641659449}
+% Lean sources: fixed commit of the branch of pull request #595, fork mycaule/matheconlib.
+\newcommand{\lzurl}{https://github.com/mycaule/matheconlib/blob/4638ccf691410a088209c4af8ec9f353cde345c8}
+\newcommand{\LZ}[2]{\href{\lzurl/MathEconLib/Probability/FinDist/Lorenz.lean\#L#1}{\byHua{#2}}}
+\newcommand{\LX}[2]{\href{\lzurl/MathEconLibExamples/Probability/Lorenz.lean\#L#1}{\byHua{#2}}}
+\newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\forcsvlist{\listadd\pennedenvs}{theorem,proposition,lemma,corollary,definition,example,remark}
+\renewcommand*{\do}[1]{\AtBeginEnvironment{#1}{\color{\thmpen}}}
+\dolistloop{\pennedenvs}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\operatorname{P}}
+
+\title{Lorenz curves and top shares from a few quantiles\\[2pt]
+\large The mathematics behind matheconlib \#588}
+\author{Michel Hua}
+\date{Draft, 12 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note explains the Lorenz curves of finite distributions formalized in Lean~4 \cite{lean4} in
+the library matheconlib \cite{matheconlib}, on top of Mathlib \cite{mathlib}, under issue \#588
+(pull request \#595). The bottom mass at level $p$ is the least total of a quantity carried by a
+fraction $p$ of the probability mass, defined as an infimum over fractional weights, which is
+attained. The Lorenz curve is convex, monotone for a nonnegative quantity, and runs from $(0,0)$
+to $(1,1)$ below the diagonal. A reported quantile bounds the bottom mass, the bound stacks over
+several levels, and the resulting lower bound on a top share is sharp. Applied to the median,
+90th percentile and mean of Table~1 of OpenAI's report on inference energy and water
+\cite{openai}, it shows that the top tenth of queries accounts for at least 57\,\% of the energy,
+and the top half for at least 94\,\%.
+\end{abstract}
+
+\section{Status and conventions}
+
+The Lean code is in pull request \#595, ready for review and not merged, on the branch
+\href{https://github.com/mycaule/matheconlib/tree/lorenz-curves}{\texttt{mycaule/lorenz-curves}},
+cited at commit
+\href{https://github.com/mycaule/matheconlib/commit/4638ccf691410a088209c4af8ec9f353cde345c8}{\texttt{4638ccf}},
+where its continuous integration passes. The definitions and theorems are in
+\href{\lzurl/MathEconLib/Probability/FinDist/Lorenz.lean}{\texttt{Probability/FinDist/Lorenz.lean}},
+the worked example in
+\href{\lzurl/MathEconLibExamples/Probability/Lorenz.lean}{\texttt{MathEconLibExamples/Probability/Lorenz.lean}}.
+The statements may still change in review. Lean names live in the namespace
+\texttt{MathEconLib.Probability.FinDist}, those of the example in
+\texttt{MathEconLib.Probability.LorenzExamples}; each links to its declaration. Lean links are
+coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the statements. The
+statement whose content Bo Cowgill specified in his comment on issue \#588 is in
+\textcolor{penCowgill}{purple}, with a link to the comment in the margin.
+
+That comment also settled the design: the bottom mass is defined by fractional weights inside
+matheconlib's finite distributions, in a file next to their events and expectations, and the Gini
+coefficient is left for a follow-up.
+
+\section{Finite distributions and the bottom mass}
+
+A finite distribution on a finite type $\alpha$ is a function $d:\alpha\to\R$ with $d(a)\ge0$ and
+$\sum_ad(a)=1$. For a quantity $f:\alpha\to\R$ (energy per query, say) its mean is
+$\mu=\sum_ad(a)f(a)$, and an event $s\subseteq\alpha$ has probability
+$\Prob(s)=\sum_{a\in s}d(a)$. The outcomes need not be equally likely: in the example of
+Section~\ref{sec:example} queries are weighted to match traffic.
+
+The Lorenz curve \cite{lorenz} asks which share of the total of $f$ the lowest fraction $p$ of the
+mass carries. When an outcome sits across the cutoff, or several outcomes tie at it, ``the lowest
+$p$'' has to take part of an atom. Fractional weights do this.
+
+\begin{definition}[\LZ{78}{partialWeights}, \LZ{83}{bottomMass}, \LZ{87}{lorenz}]\inreview{595}
+A \emph{partial weight} of mass $p$ is a vector $w:\alpha\to\R$ with $0\le w(a)\le d(a)$ for every
+$a$ and $\sum_aw(a)=p$; let $W(p)$ be their set. The \emph{bottom mass} and the \emph{Lorenz
+curve} are
+\[
+  B(p)=\inf_{w\in W(p)}\ \sum_a w(a)f(a),\qquad L(p)=\frac{B(p)}{\mu}.
+\]
+The share of the total held by the top $1-p$ of the mass is $1-L(p)$.
+\end{definition}
+
+A partial weight keeps a fraction $w(a)/d(a)$ of each outcome. The infimum is reached by filling
+the lowest values of $f$ first, splitting at most the outcomes at the cutoff value; this greedy
+description is the intuition, not a statement of the pull request. On finite distributions $B$
+agrees with Gastwirth's definition $\int_0^pF^{-1}$ through the quantile function \cite{gastwirth},
+which extends to arbitrary measures but needs measure theory; the fractional form stays inside
+finite sums.
+
+For $p$ outside $[0,1]$ there is no partial weight, and Lean's real infimum of an empty family is
+$0$. Every statement below therefore takes $p\in[0,1]$, or a hypothesis that implies it.
+
+\begin{proposition}[Attainment, \LZ{140}{exists\_mem\_partialWeights\_bottomMass\_eq}]\inreview{595}
+For $p\in[0,1]$ some partial weight $w\in W(p)$ satisfies $B(p)=\sum_aw(a)f(a)$.
+\end{proposition}
+
+\begin{proof}
+The set $W(p)$ is the intersection of the box $\{0\le w\le d\}$ with the hyperplane
+$\{\sum_aw(a)=p\}$, hence compact (\LZ{104}{isCompact\_partialWeights}). It contains $p\,d$
+(\LZ{113}{mul\_pmf\_mem\_partialWeights}), so it is nonempty. The map $w\mapsto\sum_aw(a)f(a)$ is
+linear, hence continuous, and attains its minimum on a nonempty compact set; the minimum is the
+infimum, since the values are bounded below (\LZ{126}{bddBelow\_range\_sum\_mul}) and $B(p)$ is at
+most the value of every partial weight (\LZ{133}{bottomMass\_le}).
+\end{proof}
+
+All the proofs that follow pick an optimal partial weight and modify it.
+
+\section{The shape of the Lorenz curve}
+
+\begin{proposition}[\LZ{156}{bottomMass\_zero}, \LZ{164}{bottomMass\_one}, \LZ{177}{bottomMass\_le\_mul\_expect}, \LZ{187}{convexOn\_bottomMass}, \LZ{209}{monotoneOn\_bottomMass}, \LZ{150}{bottomMass\_nonneg}]\label{prop:bottom}\inreview{595}
+The bottom mass satisfies $B(0)=0$, $B(1)=\mu$ and $B(p)\le p\,\mu$ for $p\in[0,1]$, and it is
+convex on $[0,1]$. If $f\ge0$, it is also nonnegative and nondecreasing on $[0,1]$.
+\end{proposition}
+
+\begin{proof}
+A partial weight of mass $0$ has nonnegative entries summing to $0$, so it vanishes. A partial
+weight $w$ of mass $1$ has $d-w\ge0$ with $\sum_a(d(a)-w(a))=0$, so $w=d$ and its value is $\mu$.
+The partial weight $p\,d$ has value $p\,\mu$. For convexity, let $u$ and $v$ be optimal at $x$ and
+$y$ and $s,t\ge0$ with $s+t=1$; then $su+tv$ lies between $0$ and $d$ and has mass $sx+ty$, so
+$B(sx+ty)\le s\,B(x)+t\,B(y)$. For monotonicity, let $0\le p\le q$, $q>0$, and $w$ optimal at
+$q$; the weight $(p/q)\,w$ has mass $p$ and, since $f\ge0$, value at most that of $w$.
+\end{proof}
+
+Convexity uses no sign of $f$, so it holds for net incomes or any signed quantity; only
+monotonicity and nonnegativity need $f\ge0$. Dividing by the mean gives the usual picture.
+
+\begin{corollary}[\LZ{394}{lorenz\_zero}, \LZ{398}{lorenz\_one}, \LZ{402}{lorenz\_le\_self}, \LZ{408}{lorenz\_nonneg}, \LZ{412}{monotoneOn\_lorenz}, \LZ{417}{convexOn\_lorenz}]\inreview{595}
+$L(0)=0$, and $L(1)=1$ when $\mu\ne0$. If $\mu>0$, then $L(p)\le p$ on $[0,1]$. If $f\ge0$, then
+$L$ is nonnegative, nondecreasing and convex on $[0,1]$.
+\end{corollary}
+
+The curve thus runs from $(0,0)$ to $(1,1)$ below the diagonal, and the top share $1-L(p)$ is at
+least $1-p$: the top $1-p$ of the mass holds at least its proportional part of the total.
+
+\section{Quantile bounds}
+
+A report rarely gives the distribution. It may give a median, a 90th percentile and a mean. A
+quantile $q$ at level $p$ is used only through the inequality $p\le\Prob\{f\le q\}$: at least a
+fraction $p$ of the mass has $f\le q$. This is exactly what ``the median is $q$'' guarantees for
+$p=1/2$, whatever the convention for medians.
+
+\begin{suggested}{\review}
+\begin{theorem}[Stacked bound, \LZ{242}{bottomMass\_le\_add}]\label{th:stacked}\inreview{595}\suggestedmark
+Let $0\le p_1\le p_2$ and suppose $p_2\le\Prob\{f\le q_2\}$. Then
+\[
+  B(p_2)\le B(p_1)+(p_2-p_1)\,q_2.
+\]
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+Since probabilities are at most one (\LZ{232}{probEvent\_le\_one}), both levels lie in $[0,1]$;
+let $u$ be optimal at $p_1$. On the outcomes with $f\le q_2$, the mass that $u$ leaves unused is
+$g(a)=d(a)-u(a)$, and $g(a)=0$ elsewhere. Its total $R$ is $\Prob\{f\le q_2\}$ minus the part of
+$u$ on that event, so $R\ge p_2-p_1$, because $u$ has total mass $p_1$. If $R=0$ then $p_1=p_2$
+and there is nothing to prove. Otherwise put $c=(p_2-p_1)/R\in[0,1]$ and $v=u+c\,g$. Then
+$0\le v\le d$ and $v$ has mass $p_1+cR=p_2$, so
+\[
+  B(p_2)\le\sum_av(a)f(a)=B(p_1)+c\sum_ag(a)f(a)\le B(p_1)+c\,R\,q_2=B(p_1)+(p_2-p_1)\,q_2,
+\]
+since $g$ lives where $f\le q_2$.
+\end{proof}
+
+The hypothesis $0\le p_1$, which the comment on the issue asked for, keeps both levels in $[0,1]$,
+where optimal weights exist. No sign condition on $f$ is needed. With $p_1=0$ and $B(0)=0$:
+
+\begin{corollary}[Quantile bound, \LZ{320}{bottomMass\_le\_of\_quantile}]\inreview{595}
+If $0\le p\le\Prob\{f\le q\}$, then $B(p)\le p\,q$.
+\end{corollary}
+
+Iterating over increasing levels gives a piecewise-linear upper bound on the bottom mass, and so a
+lower bound on the top share.
+
+\begin{theorem}[\LZ{327}{bottomMass\_le\_sum\_of\_quantiles}, \LZ{425}{one\_sub\_sum\_div\_le\_one\_sub\_lorenz}]\label{th:nlevel}\inreview{595}
+Let $0=p_0\le p_1\le\dots\le p_n$ and $q_0,\dots,q_{n-1}$ with $p_{i+1}\le\Prob\{f\le q_i\}$ for
+$i<n$, and put $S=\sum_{i<n}(p_{i+1}-p_i)\,q_i$. Then $B(p_n)\le S$, and if $\mu>0$,
+\[
+  1-\frac{S}{\mu}\le 1-L(p_n).
+\]
+\end{theorem}
+
+\begin{proof}
+By induction on $n$: the case $n=0$ is $B(0)=0$, and Theorem~\ref{th:stacked} with the levels
+$p_m\le p_{m+1}$ and the quantile $q_m$ adds the term $(p_{m+1}-p_m)\,q_m$. Dividing by $\mu>0$
+gives the second inequality.
+\end{proof}
+
+The quantiles need not be increasing for the bound; they will be for sharpness.
+
+\section{Sharpness}
+
+No better bound follows from the same statistics. The key is a case where the bottom mass can be
+read off.
+
+\begin{proposition}[\LZ{350}{bottomMass\_probEvent\_eq}]\label{prop:lowerset}\inreview{595}
+If $f\le t$ on an event $s$ and $f\ge t$ off it, then $B(\Prob(s))=\sum_{a\in s}d(a)f(a)$.
+\end{proposition}
+
+\begin{proof}
+The indicator weight $d\,\mathbf 1_s$ is a partial weight of mass $\Prob(s)$, which gives
+``$\le$''. For any $w\in W(\Prob(s))$ and every $a$,
+\[
+  \mathbf 1_s(a)\,d(a)f(a)+t\,w(a)\le w(a)f(a)+t\,\mathbf 1_s(a)\,d(a):
+\]
+on $s$ this is $(d(a)-w(a))f(a)\le(d(a)-w(a))\,t$, off $s$ it is $t\,w(a)\le w(a)f(a)$. Summing,
+the terms in $t$ are both $t\,\Prob(s)$ and cancel.
+\end{proof}
+
+The extremal distribution puts each block of mass at the highest value its quantile allows, and
+the rest at a single top value.
+
+\begin{definition}[\LZ{454}{stackedMass}, \LZ{458}{stackedValue}, \LZ{506}{stackedDist}]\inreview{595}
+Given levels $0=p_0\le\dots\le p_n\le1$, values $q_0,\dots,q_{n-1}$ and a top value $t$, the
+distribution \texttt{stackedDist} on $\{0,\dots,n\}$ puts mass $p_{i+1}-p_i$ at the point $i<n$,
+where the quantity takes the value $q_i$, and mass $1-p_n$ at the point $n$, where it takes the
+value $t$.
+\end{definition}
+
+Its masses telescope to one, the points below $m\le n$ carry $p_m$
+(\LZ{514}{probEvent\_stackedDist\_lt}), and its mean is $S+(1-p_n)\,t$
+(\LZ{523}{expect\_stackedDist}). If the $q_i$ are nondecreasing, at least $p_{j+1}$ of its mass
+takes values at most $q_j$ (\LZ{537}{le\_probEvent\_stackedDist}); if moreover $t\ge q_j$ for every
+$j$, Proposition~\ref{prop:lowerset} with $s=\{0,\dots,n-1\}$ gives $B(p_n)=S$
+(\LZ{549}{bottomMass\_stackedDist}). Choosing $t$ to match a prescribed mean gives:
+
+\begin{theorem}[Sharpness, \LZ{584}{exists\_one\_sub\_lorenz\_eq\_of\_quantiles}]\label{th:sharp}\inreview{595}
+Let $0=p_0\le\dots\le p_n<1$, let $q_0\le\dots\le q_{n-1}$, let $S$ be as in
+Theorem~\ref{th:nlevel}, and let $\mu$ be such that the top value $t=(\mu-S)/(1-p_n)$ satisfies
+$t\ge q_j$ for every $j<n$. Then some finite distribution and quantity have mean $\mu$, satisfy
+$p_{j+1}\le\Prob\{f\le q_j\}$ for $j<n$, have $B(p_n)=S$, and have top share
+$1-L(p_n)=1-S/\mu$.
+\end{theorem}
+
+The condition on $\mu$ says that the mean leaves enough mass above the last quantile; when it
+fails the reported numbers do not fit a distribution of this shape.
+
+\section{Inference energy and water}\label{sec:example}
+
+OpenAI's December 2026 report on inference \cite{openai} gives, in its Table~1, three statistics
+per resource used by a ChatGPT or Codex query: the median $m$, the 90th percentile $r$ and the
+mean $\mu$. Queries are weighted to match traffic, so the setting is a weighted finite
+distribution. The report says that the means are skewed by heavy users but gives no share.
+Theorem~\ref{th:nlevel} with the levels $0,\frac12,\frac9{10}$ and the quantiles $m,r$ gives the
+share.
+
+\begin{proposition}[\LX{63}{topDecile\_ge\_of\_stats}, \LX{78}{topHalf\_ge\_of\_stats}, \LX{110}{exists\_topDecile\_eq}]\inreview{595}
+If $\frac12\le\Prob\{x\le m\}$, $\frac9{10}\le\Prob\{x\le r\}$ and the mean is $\mu>0$, then
+\[
+  1-L\bigl(\tfrac9{10}\bigr)\ge1-\frac{m/2+2r/5}{\mu},\qquad
+  1-L\bigl(\tfrac12\bigr)\ge1-\frac{m/2}{\mu}.
+\]
+If $m\le r$ and $(\mu-m/2-2r/5)/(1/10)\ge r$, the first bound is attained by a distribution on
+three points with these statistics.
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{th:stacked} at the levels $0\le\frac12$ and $\frac12\le\frac9{10}$, divided by
+$\mu$; the attainment is Theorem~\ref{th:sharp} with $n=2$, through the levels and quantiles
+\LX{89}{decileLevel} and \LX{95}{decileQuantile}, whose stacked sum is $m/2+2r/5$
+(\LX{100}{sum\_decile}).
+\end{proof}
+
+The five rows of the table, with the reported decimals written as fractions, give the following
+guaranteed shares of the top tenth of queries. Each bound is a theorem on every weighted
+distribution with the row's three statistics; each exact value is attained by the three-point
+distribution with mass $\frac12$ at $m$, $\frac25$ at $r$ and $\frac1{10}$ at the top value, which
+satisfies the condition of the proposition in every row.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Resource per query & median $m$ & p90 $r$ & mean $\mu$ & bound & attained \\
+\midrule
+Energy (Wh) & $0.33$ & $2.7$ & $2.9$ & $57\,\%$ & $331/580$ \\
+Onsite water (mL) & $0.002$ & $1.0$ & $0.97$ & $58.6\,\%$ & $569/970$ \\
+Indirect water, U.S. (mL) & $0.91$ & $11$ & $11$ & $55.8\,\%$ & $1229/2200$ \\
+Indirect water excl.\ hydropower, U.S. (mL) & $0.55$ & $4.9$ & $5.7$ & $60.7\,\%$ & $231/380$ \\
+Emissions, U.S. (g CO$_2$e) & $0.15$ & $1.5$ & $1.5$ & $55\,\%$ & $11/20$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The rows are
+\LX{150}{energy\_topDecile\_share\_ge} and \LX{169}{energy\_topDecile\_sharp};
+\LX{181}{directWater\_topDecile\_share\_ge} and \LX{191}{directWater\_topDecile\_sharp};
+\LX{203}{indirectWater\_topDecile\_share\_ge} and \LX{213}{indirectWater\_topDecile\_sharp};
+\LX{225}{indirectWaterExHydro\_topDecile\_share\_ge} and
+\LX{235}{indirectWaterExHydro\_topDecile\_sharp};
+\LX{247}{emissions\_topDecile\_share\_ge} and \LX{257}{emissions\_topDecile\_sharp}. The bounds are
+the exact values rounded down: $331/580\approx57.07\,\%$, $569/970\approx58.66\,\%$,
+$1229/2200\approx55.86\,\%$, $231/380\approx60.79\,\%$, and exactly $55\,\%$ for emissions.
+
+\begin{example}[\LX{160}{energy\_topHalf\_share\_ge}]\inreview{595}
+For energy, the bottom half of queries uses at most $0.165/2.9\approx5.7\,\%$ of the total, so the
+top half uses at least $94\,\%$. The bottom $90\,\%$ uses at most
+$(0.165+0.4\cdot2.7)/2.9=1.245/2.9\approx42.9\,\%$, and the top tenth at least $57\,\%$. In the
+extremal distribution the top tenth sits at $(2.9-1.245)/0.1=16.55$\,Wh per query, about fifty
+times the median.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=6.2cm,xmin=0,xmax=1,ymin=0,ymax=1,
+  xlabel={share of queries $p$},ylabel={share of energy},axis lines=left,
+  legend pos=north west,legend style={draw=none,font=\small},
+  xtick={0,0.5,0.9,1},ytick={0,0.2,0.4,0.6,0.8,1}]
+\addplot[thin,gray,domain=0:1] {x};
+\addlegendentry{diagonal}
+\addplot[thick,blue!70!black,mark=*,mark size=1.4pt] coordinates
+  {(0,0) (0.5,0.0569) (0.9,0.4293) (1,1)};
+\addlegendentry{extremal $L$}
+\draw[dashed,red!70!black] (axis cs:0.9,0.4293) -- (axis cs:0.9,1);
+\node[font=\scriptsize,anchor=west,red!70!black] at (axis cs:0.9,0.72) {$\ge57\,\%$};
+\end{axis}
+\end{tikzpicture}
+\caption{Energy. The Lorenz curve of the extremal three-point distribution with median
+$0.33$\,Wh, 90th percentile $2.7$\,Wh and mean $2.9$\,Wh. Every distribution with these
+statistics has its Lorenz curve at or below this one at $p=\frac12$ and $p=\frac9{10}$; the gap at
+$p=\frac9{10}$ is the top-decile share.}
+\end{figure}
+
+The theorems take the rounded figures of the report as exact, and use each quantile only through
+the inequality $p\le\Prob\{x\le q\}$. They say nothing about which queries form the top tenth.
+
+\section{Further work}
+
+\begin{itemize}
+\item \emph{The Gini coefficient}, $1-2\int_0^1L$, left for a follow-up as agreed in the issue.
+The top share is written $1-L(p)$, with no separate definition.
+\item \emph{The Lorenz order} and the theorem of Jakobsson and Fellman relating it to progressive
+taxes, which the progressive-tax note of this series lists as later work.
+\item \emph{Measures beyond finite distributions}, through Gastwirth's quantile-function
+definition \cite{gastwirth}.
+\end{itemize}
+
+\section*{Acknowledgements}
+Bo Cowgill's comment on issue \#588 fixed the definition by fractional weights, the placement next
+to the finite distributions, the inclusion of the top-share bound for a positive mean, the
+hypothesis $0\le p_1$ of the stacked bound, and left the Gini coefficient for later. The Lean code
+and this note were written with the help of a language model (Claude, Anthropic); the author has
+read and checked them.
+
+\begin{thebibliography}{9}
+\bibitem{openai} Chun, Donnelly, Mohammad and Gaubert, \emph{Inference Water and Energy
+  Use}, OpenAI, December 2026, Table~1.
+  \url{https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf}.
+\bibitem{gastwirth} J.\,L. Gastwirth, A general definition of the Lorenz curve,
+  \emph{Econometrica} 39(6) (1971), 1037--1039.
+  \href{https://doi.org/10.2307/1909675}{doi:10.2307/1909675}.
+\bibitem{lean4} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language,
+  in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer,
+  2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{lorenz} M.\,O. Lorenz, Methods of measuring the concentration of wealth,
+  \emph{Publications of the American Statistical Association} 9(70) (1905), 209--219.
+  \href{https://doi.org/10.1080/15225437.1905.10503443}{doi:10.1080/15225437.1905.10503443}.
+\bibitem{matheconlib} matheconlib, a Lean 4 library of mathematical economics,
+  \url{https://github.com/matheconlib/matheconlib}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of
+  the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 2020,
+  367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\end{document}
