@@ -24,7 +24,7 @@ jobs:
         run: |
           set -e
           mkdir -p _site
-          cp site/index.html _site/
+          cp site/index.html site/og.png _site/
           for tex in articles/*/*.tex; do
             dir=$(dirname "$tex")
             tectonic "$tex"

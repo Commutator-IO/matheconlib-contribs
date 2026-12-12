@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+  <rect width="1200" height="627" fill="#fbfaf7"/>
+  <rect x="0" y="0" width="14" height="627" fill="#1f4e8c"/>
+  <text x="80" y="128" font-family="Georgia" font-size="64" font-weight="bold" fill="#1d1d1f">matheconlib contributions</text>
+  <text x="80" y="190" font-family="Georgia" font-size="32" fill="#5f6368">Machine-checked economics in Lean 4: the mathematics, explained</text>
+  <line x1="80" y1="232" x2="700" y2="232" stroke="#e3e0d8" stroke-width="2"/>
+  <g font-family="Georgia" font-size="31" fill="#1d1d1f">
+    <text x="80" y="300">Pigouvian taxes and emission caps</text>
+    <text x="80" y="372">Progressive income taxes</text>
+    <text x="80" y="444">Lorenz curves and top shares</text>
+  </g>
+  <g font-family="Helvetica" font-size="22" fill="#5f6368">
+    <text x="80" y="331">Pigou · Montgomery · Weitzman, prices vs. quantities</text>
+    <text x="80" y="403">brackets, income splitting, redistribution</text>
+    <text x="80" y="475">bounds from three statistics, applied to AI energy use</text>
+  </g>
+  <!-- Lorenz curve -->
+  <g transform="translate(830,250)">
+    <rect x="0" y="0" width="290" height="290" fill="none" stroke="#e3e0d8" stroke-width="2"/>
+    <line x1="0" y1="290" x2="290" y2="0" stroke="#5f6368" stroke-width="2" stroke-dasharray="6 6"/>
+    <polyline points="0,290 145,281.8 261,165.6 290,0" fill="none" stroke="#1f4e8c" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="261" cy="165.6" r="7" fill="#b3541e"/>
+    <text x="0" y="-14" font-family="Helvetica" font-size="20" fill="#b3541e">top 10 %: ≥ 57 % of energy</text>
+    <text x="0" y="320" font-family="Helvetica" font-size="17" fill="#5f6368">energy per query, OpenAI (Dec. 2026)</text>
+  </g>
+  <text x="80" y="560" font-family="Helvetica" font-size="24" fill="#1f4e8c">commutator-io.github.io/matheconlib-contribs</text>
+  <text x="80" y="592" font-family="Helvetica" font-size="19" fill="#5f6368">Lean code written with an AI model, reviewed by economists. Drafts.</text>
+</svg>
