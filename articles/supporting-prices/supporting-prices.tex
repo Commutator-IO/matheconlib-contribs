@@ -47,7 +47,7 @@
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
-\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/5f3643819be8bfd04064768f9e3705e48a30d159}
+\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/c1536f6ea206c717c51e49c92463f8bae8906ac0}
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 % Weitzman: merged in pull request #398.
@@ -106,9 +106,10 @@ cap (\#382), the permit market (\#383) and finitely many caps (\#388) are merged
 \href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}},
 \href{\mainurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}} and their
 examples, with \href{\mainurl/MathEconLibExamples/Competition/Weitzman.lean}{\texttt{Competition/Weitzman.lean}} among the examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/08f2cc293912f31c2225812afe73a3b911433927}{\texttt{08f2cc2}} of the main branch.
-The converse of Pigou's rule is in review in pull request \#392, on the branch
+The converse of Pigou's rule is in pull request \#392, approved by two reviewers and not yet
+merged, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/5f3643819be8bfd04064768f9e3705e48a30d159}{\texttt{5f36438}}.
+at commit \href{https://github.com/mycaule/matheconlib/commit/c1536f6ea206c717c51e49c92463f8bae8906ac0}{\texttt{c1536f6}}.
 Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
 commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
@@ -254,7 +255,7 @@ applies.
 In Lean, scalar welfare, responses and support are defined through the general notions, and
 the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
-\begin{theorem}[Converse of Pigou's rule, \PC{218}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
+\begin{theorem}[Converse of Pigou's rule, \PC{216}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
 Let every benefit $B_i$ be concave on $[0,\infty)$, and let $D$ have derivative $\tau$ within
 $[0,\infty)$ at $S=\sum_i e_i$. If $e$ is welfare maximizing, every firm responds to the charge
 $\tau$. No convexity of $D$ is needed.
@@ -273,7 +274,7 @@ $S+t(x-y)$ stay in $[0,\infty)$. Hence $B_i(x)-\tau x\le B_i(y)-\tau y$.
 
 With a convex damage as well, Pigou's rule and its converse give an equivalence: a profile is a
 response to the marginal damage at its own total exactly when it is welfare maximizing
-(\PC{248}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
+(\PC{246}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
 across deviations, as in the corollary.
 
 \begin{example}[A firm at zero, \EXP{35}{twoFirmProblem}]
@@ -281,7 +282,7 @@ Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2
 to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
 profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu. Both benefits
 are concave, so conversely every welfare-maximizing profile responds to the unit charge
-(\PCX{75}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
+(\PCX{85}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
 \end{example}
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#discussion_r4729753469}
@@ -291,6 +292,24 @@ $\tau=0$ with $0$, and the zero profile is welfare maximizing: the rule applies 
 the domain of totals.
 \end{example}
 \end{suggested}
+
+\begin{example}[Marginal damage that varies, \PCX{114}{quadraticDamageProblem}]\inreview{392}
+Benefits $5x-x^2/2$ and $x-x^2/2$, damage $D(T)=T^2/2$, so the marginal damage $D'(T)=T$ depends
+on the total. The profile $(5/2,0)$ responds to the charge $\tau=5/2=D'(5/2)$ and is welfare
+maximizing (\PCX{149}{quadraticDamageProblem\_\allowbreak isTaxResponse},
+\PCX{158}{quadraticDamageProblem\_\allowbreak mem\_welfareMaximizers}); the converse applies at
+that rate (\PCX{166}{quadraticDamageProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
+The charge is the marginal damage at the optimum, not at some other total.
+\end{example}
+
+\begin{example}[A kink at zero, \PCX{181}{kinkProblem}]\inreview{392}
+One firm with benefit $x/2$ and damage $D(T)=|T|$. Within $[0,\infty)$ the derivative of $D$ at
+$0$ is $1$, and the zero profile responds to the charge $1$
+(\PCX{220}{kinkProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}). It
+does not respond to the charge $0$ (\PCX{231}{kinkProblem\_\allowbreak not\_isTaxResponse\_zero}),
+which is the value Mathlib's convention gives to the ordinary derivative of $|\cdot|$ at $0$: the
+one-sided derivative in Theorem~\ref{th:converse} is the right notion.
+\end{example}
 
 \begin{example}[Weighted contributions, \EXS{33}{weightedProblem}]
 Two firms with contributions $c_0(x)=x$ and $c_1(x)=2x$ (a unit of firm $1$'s emission does twice
