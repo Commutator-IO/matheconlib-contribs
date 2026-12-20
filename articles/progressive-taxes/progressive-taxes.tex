@@ -37,7 +37,7 @@
 % Follow-up pull requests #887 (flat-option), #888 (threshold-rates), #889 (wages-dividends).
 \newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/980e74c73eb90e63db2e9e47d062710b392e2505}
 \newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}
-\newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/e429eb1d315a92a9f21613ae8672a55a76445487}
+\newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/3eac6d270a48d895748a9dba33c9a15cd159811e}
 \newcommand{\FO}[2]{\href{\flurl/MathEconLib/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
 \newcommand{\FX}[2]{\href{\flurl/MathEconLibExamples/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
 \newcommand{\TRT}[2]{\href{\thurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
@@ -98,7 +98,7 @@ Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887
 stacked on \#406 and in review, cited at commits
 \href{https://github.com/mycaule/matheconlib/commit/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}{\texttt{ea79368}},
 \href{https://github.com/mycaule/matheconlib/commit/980e74c73eb90e63db2e9e47d062710b392e2505}{\texttt{980e74c}} and
-\href{https://github.com/mycaule/matheconlib/commit/e429eb1d315a92a9f21613ae8672a55a76445487}{\texttt{e429eb1}}. Statements
+\href{https://github.com/mycaule/matheconlib/commit/3eac6d270a48d895748a9dba33c9a15cd159811e}{\texttt{3eac6d2}}. Statements
 still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
 statements. Statements whose content Bo Cowgill specified in his design review of issue \#399 are
 in \textcolor{penCowgill}{purple}, with a link to the review in the margin.
@@ -479,12 +479,25 @@ when all is distributed; $t=3/5$ chooses $w=0$, for $4$ against $16/5$; and $t=1
 $w\in[0,8]$ a choice, both corners giving $4$.
 \end{example}
 
+\begin{example}[\WX{87}{kinkSchedule}, \WX{109}{kinkChoice\_eq}, \WX{163}{kink\_left\_condition}, \WX{169}{kink\_right\_condition}]\inreview{889}
+Keep the firm and the dividend side, and tax wages by a schedule at $1/5$ up to $4$ and $3/5$
+above. Net income is $N(w)=4+\frac{3}{10}w-\frac25\max(w-4,0)$
+(\WX{104}{kinkNetIncome\_eq}): the marginal net wage is $4/5$ below the threshold and $2/5$ above,
+on either side of the dividend side $1/2$. The only choice is the kink, $w=4$, with net income
+$26/5$ against $4$ for all dividends and $24/5$ for all wages (\WX{133}{kink\_netIncome}). The tax
+has no derivative there, so the equality of the differentiable case does not apply; the one-sided
+conditions of Theorem~\ref{th:wages} hold, both strictly:
+$\frac12\le1-\frac15$ from the left and $1-\frac35\le\frac12$ from the right, with the one-sided
+derivatives $1/5$ and $3/5$ of the schedule at $4$
+(\WX{137}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{145}{kinkSchedule\_hasDerivWithinAt\_Ici}).
+\end{example}
+
 \section{Further work}
 
 The issue lists the following as later steps.
 \begin{itemize}
-\item \emph{Kinks in the wage choice.} A worked example of Section~\ref{sec:wages} with bracket
-schedules, a selected chosen wage, and the finite search over the kinks of $T$ and $C$.
+\item \emph{Kinks in the wage choice.} A selected chosen wage, and the finite search over the
+kinks of $T$ and $C$.
 \item \emph{Measures of progression} \cite{musgrave-thin} and the theorem of Jakobsson and Fellman
 \cite{jakobsson,fellman}: a tax reduces inequality in the Lorenz order on every income
 distribution exactly when its average rate is nondecreasing.
