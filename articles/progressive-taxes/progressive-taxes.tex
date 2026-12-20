@@ -36,7 +36,7 @@
 \newcommand{\RX}[2]{\href{\rdurl/MathEconLibExamples/Taxation/Redistribution.lean\#L#1}{\byHua{#2}}}
 % Follow-up pull requests #887 (flat-option), #888 (threshold-rates), #889 (wages-dividends).
 \newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/980e74c73eb90e63db2e9e47d062710b392e2505}
-\newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}
+\newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/2543cf6124f8ed043956660f34fa78cd27cc8a9c}
 \newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/3eac6d270a48d895748a9dba33c9a15cd159811e}
 \newcommand{\FO}[2]{\href{\flurl/MathEconLib/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
 \newcommand{\FX}[2]{\href{\flurl/MathEconLibExamples/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
@@ -96,7 +96,7 @@ Section~\ref{sec:redistribution} in pull request \#412, stacked on it, on the br
 cited at commit \href{https://github.com/mycaule/matheconlib/commit/e258f82d6253130c031fb4d3e95582db939b220f}{\texttt{e258f82}}.
 Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887 and \#889, each
 stacked on \#406 and in review, cited at commits
-\href{https://github.com/mycaule/matheconlib/commit/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}{\texttt{ea79368}},
+\href{https://github.com/mycaule/matheconlib/commit/2543cf6124f8ed043956660f34fa78cd27cc8a9c}{\texttt{2543cf6}},
 \href{https://github.com/mycaule/matheconlib/commit/980e74c73eb90e63db2e9e47d062710b392e2505}{\texttt{980e74c}} and
 \href{https://github.com/mycaule/matheconlib/commit/3eac6d270a48d895748a9dba33c9a15cd159811e}{\texttt{3eac6d2}}. Statements
 still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
@@ -353,7 +353,7 @@ whose full equivalence, like the Lorenz order, is left to a separate design.
 \section{Marginal rates at the thresholds}\label{sec:thresholds}
 
 Inside a bracket the tax is affine (Corollary~\ref{cor:within}), so its derivative there is the
-bracket's rate. At a threshold the schedule has a kink, and the design review asks to keep both
+bracket's rate. At a threshold the schedule can have a kink, and the design review asks to keep both
 one-sided derivatives rather than choose one.
 
 \begin{suggested}{\review}
@@ -373,10 +373,11 @@ that set.
 
 No sign or order of the rates is assumed. When two adjacent rates are equal the threshold is
 irrelevant and the two one-sided derivatives give an ordinary one
-(\TRT{252}{hasDerivAt\_tax\_threshold}). For the schedule of Example~\ref{ex:brackets} the derivative
+(\TRT{252}{hasDerivAt\_tax\_threshold}): with the rate $1/5$ on both sides of a single threshold
+$3$, the tax has derivative $1/5$ there (\TRX{116}{equalRateBrackets\_hasDerivAt\_three}). For the schedule of Example~\ref{ex:brackets} the derivative
 at income $2$ is $1/5$, and at the threshold $3$ the left rate is $1/5$ and the right rate $2/5$
-(\TRX{82}{threeBrackets\_hasDerivAt\_two}, \TRX{90}{threeBrackets\_hasDerivWithinAt\_Iic\_three},
-\TRX{99}{threeBrackets\_hasDerivWithinAt\_Ici\_three}).
+(\TRX{84}{threeBrackets\_hasDerivAt\_two}, \TRX{92}{threeBrackets\_hasDerivWithinAt\_Iic\_three},
+\TRX{101}{threeBrackets\_hasDerivWithinAt\_Ici\_three}).
 
 \section{A schedule or a flat rate}\label{sec:flat}
 
