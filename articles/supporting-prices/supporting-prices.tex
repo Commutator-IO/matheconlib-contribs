@@ -44,7 +44,7 @@
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
-\newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/1e51e1d73c412005f960c74553ad8e52032ac835}
+\newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/597890cfab03c4126397a48d1bee91ffa23f36cb}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
 \newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/c1536f6ea206c717c51e49c92463f8bae8906ac0}
@@ -76,7 +76,7 @@
 \title{Pigouvian taxes and emission caps as supporting prices\\[2pt]
 \large The mathematics behind matheconlib \#356}
 \author{Michel Hua}
-\date{Draft, 1 December 2026}
+\date{Draft, 20 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -112,7 +112,7 @@ merged, on the branch
 at commit \href{https://github.com/mycaule/matheconlib/commit/c1536f6ea206c717c51e49c92463f8bae8906ac0}{\texttt{c1536f6}}.
 Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
 results of Section~\ref{sec:existence} are Victor H. Aguiar's, in review (pull request \#373), at
-commit \href{https://github.com/matheconlib/matheconlib/commit/1e51e1d73c412005f960c74553ad8e52032ac835}{\texttt{1e51e1d}}
+commit \href{https://github.com/matheconlib/matheconlib/commit/597890cfab03c4126397a48d1bee91ffa23f36cb}{\texttt{597890c}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
 Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
@@ -743,7 +743,7 @@ independent of output would not change the comparison.
 The theorems above take a price as given and conclude optimality. Whether a supporting price
 exists at all is a different question. Victor H. Aguiar answered it in pull request \#373, with a
 separate firm interface and the requirement that Pigou's rule be recovered as a specialization.
-This section describes his statements at commit \texttt{1e51e1d}; the Lean code is his.
+This section describes his statements at commit \texttt{597890c}, refreshed on 20 December 2026; the Lean code is his.
 
 \subsection{A common price for a family of firms}
 
@@ -757,7 +757,7 @@ $q(z)\le q(y_i)$ for every $z\in Y_i$. At proposed plans $y=(y_i)$, the unilater
 \]
 and $K$ is the closure of the convex cone they generate.
 
-\begin{theorem}[Aguiar, \FS{MathEconLib/Firm/PriceSupport.lean}{24}{exists\_commonPrice\_iff\_\allowbreak numeraire\_notMem\_closedCone}]\label{th:common}\inreview{373}
+\begin{theorem}[Aguiar, \FS{MathEconLib/Firm/PriceSupport.lean}{24}{exists\_common\_price\_\allowbreak iff\_numeraire\_notMem\_closedCone}]\label{th:common}\inreview{373}
 Let $y_i\in Y_i$ for every $i$, and let $u\in E$ be a numéraire. There is a continuous linear
 price $q$ with $q(u)=1$ at which every $y_i$ maximizes profit if and only if $u\notin K$.
 \end{theorem}
@@ -768,14 +768,28 @@ $\Delta$ generates and, by continuity, on $K$; as $q(u)=1$, $u\notin K$. Convers
 $u\notin K$, the closed convex cone $K$ and the point $u$ are separated by a continuous linear
 functional $f$ (Hahn--Banach, which needs local convexity): $f(u)>\sup_K f$. As $K$ is a cone
 containing $0$, $\sup_K f=0$, so $f\le 0$ on $K$ and $f(u)>0$; the price $q=f/f(u)$ works
-(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{23}{exists\_normalized\_support\_\allowbreak iff\_notMem\_closedCone}).
+(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{25}{exists\_normalized\_support\_\allowbreak iff\_notMem\_closedCone}).
 \end{proof}
 
 Without a prescribed numéraire, a nonzero common price exists exactly when $K\ne E$
-(\FS{MathEconLib/Firm/PriceSupport.lean}{45}{exists\_nonzero\_commonPrice\_\allowbreak iff\_closedCone\_ne\_top}).
+(\FS{MathEconLib/Firm/PriceSupport.lean}{45}{exists\_nonzero\_common\_price\_\allowbreak iff\_closedCone\_ne\_top}).
 The criterion is exact and asks nothing of the technologies: convexity enters only through the
 cone $K$, which convexifies the deviations. In the classical second welfare theorem, convex
 technologies are what make $K$ a proper cone; here that step is left to the user of the theorem.
+
+\subsection{Industry supply}
+
+With finitely many firms and a common linear price $q$, the pull request also proves the
+aggregation step of Mas-Colell, Whinston and Green \cite[Proposition~5.E.1]{mwg}, separately from
+separation and taxation. For a feasible decomposition $y_i\in Y_i$, the total $\sum_iy_i$
+maximizes profit on the Minkowski sum $\sum_iY_i$ if and only if every $y_i$ maximizes profit on
+$Y_i$ (\FS{MathEconLib/Firm/Aggregation.lean}{32}{sum\_mem\_profitMaximizers\_iff}); industry
+supply is therefore the sum of the individual supply correspondences
+(\FS{MathEconLib/Firm/Aggregation.lean}{62}{profitMaximizers\_sum}), and attained profits add
+(\FS{MathEconLib/Firm/Aggregation.lean}{74}{AttainsProfit.sum}). None of this needs convexity or
+topology. For one technology, two profit-maximizing plans $y_1,y_2$ at prices $q_1,q_2$ satisfy the
+law of supply $(q_2-q_1)(y_2-y_1)\ge0$, ties allowed
+(\FS{MathEconLib/Firm.lean}{80}{law\_of\_supply}).
 
 \subsection{Back to the externality}
 
@@ -787,11 +801,11 @@ price among the firm's attainable net outputs
 (\FS{MathEconLib/Competition/FirmSupport.lean}{37}{isPriceResponse\_iff\_\allowbreak profitMaximizers}).
 Two consequences follow from the firm interface:
 \begin{itemize}
-\item \emph{Law of supply} (\FS{MathEconLib/Competition/FirmSupport.lean}{52}{chargeChange\_\allowbreak contribution\_nonpos}).
+\item \emph{Law of supply} (\FS{MathEconLib/Competition/FirmSupport.lean}{52}{charge\_change\_\allowbreak contribution\_nonpos}).
   If $a^1$ and $a^2$ respond to $p_1$ and $p_2$, then for every firm
   $(p_2-p_1)\bigl(c_i(a^2_i)-c_i(a^1_i)\bigr)\le 0$. For scalar taxes, a higher tax induces
   weakly lower emissions.
-\item \emph{Aggregate form} (\FS{MathEconLib/Competition/FirmSupport.lean}{70}{isPriceResponse\_iff\_\allowbreak aggregate}).
+\item \emph{Aggregate form} (\FS{MathEconLib/Competition/FirmSupport.lean}{67}{isPriceResponse\_iff\_\allowbreak aggregate}).
   With finitely many firms, $a$ responds to $p$ exactly when it is feasible and
   $\sum_i b_i(a'_i)-\sum_i b_i(a_i)\le p(\agg a'-\agg a)$ for every feasible $a'$; deviating
   one firm at a time recovers the individual conditions, because the menus are independent.
@@ -817,7 +831,7 @@ For a firm comparison, $m\le p(e)$ reads $b_i(x)-p(c_i(x))\le b_i(a_i)-p(c_i(a_i
 comparison it reads $D(\agg a)+p(z-\agg a)\le D(z)$.
 \end{proof}
 
-\begin{theorem}[Aguiar, \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{72}{exists\_price\_\allowbreak iff\_no\_pure\_money\_gain}]\label{th:alternative}\inreview{373}
+\begin{theorem}[Aguiar, \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{73}{exists\_price\_\allowbreak iff\_no\_pure\_money\_gain}]\label{th:alternative}\inreview{373}
 Let $E$ be locally convex and $a$ feasible. There is a continuous linear $p$ to which $a$ responds
 and which supports $D$ at $\agg a$ on $S$ if and only if $(0,1)$ lies outside the closed convex
 cone generated by $R(a,S)$.
@@ -826,18 +840,21 @@ cone generated by $R(a,S)$.
 The condition says that no nonnegative combination of the comparisons, even in the limit, yields a
 unit of money at zero net contribution: there is no ``pure money gain''. The proof applies
 Theorem~\ref{th:common} in $E\times\R$ with the numéraire $(0,1)$
-(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{66}{exists\_continuousLinearMap\_\allowbreak majorant\_iff\_unit\_notMem\_closedCone}).
+(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{59}{exists\_continuousLinearMap\_\allowbreak majorant\_iff\_unit\_notMem\_closedCone}).
 Firm menus and the damage may be nonconvex or discontinuous. The combinations in the cone need not
 be feasible changes of production; they combine inequalities evaluated at the candidate. When $S$
 contains the attainable aggregates, Theorem~\ref{th:alternative} is therefore an exact test for
 the hypotheses of Theorem~\ref{th:support}, and thus a sufficient test for $a$ to be welfare
-maximizing and implemented by a common charge.
+maximizing and implemented by a common charge. The covering assumption cannot be dropped: with
+$S$ empty, the test passes at an inefficient profile of a one-firm example
+(\FS{MathEconLibExamples/Firm/PriceSupport.lean}{135}{damageProblem\_\allowbreak empty\_domain\_criterion},
+\FS{MathEconLibExamples/Firm/PriceSupport.lean}{143}{damageProblem\_\allowbreak one\_not\_optimal}).
 
 \subsection{Pigou recovered}
 
 The pull request also derives the scalar rule of Section~\ref{sec:pigou} as a client of the vector
 theorem, with its original hypotheses, including the derivative within $[0,\infty)$ at a total of
-zero emissions (\FS{MathEconLibTest/Competition/PigouSpecialization.lean}{23}{original\_pigou\_rule}).
+zero emissions (\FS{MathEconLibTest/Competition/PigouSpecialization.lean}{28}{original\_pigou\_rule}).
 A further contribution, the recovery of production technologies from prices and profits (pull
 request \#374), builds on the same firm interface.
 

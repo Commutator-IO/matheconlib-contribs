@@ -28,6 +28,11 @@
 \newcommand{\lzurl}{https://github.com/matheconlib/matheconlib/blob/70f8df4ef8ab9c07010a126df501bd98e11137c7}
 \newcommand{\LZ}[2]{\href{\lzurl/MathEconLib/Probability/FinDist/Lorenz.lean\#L#1}{\byHua{#2}}}
 \newcommand{\LX}[2]{\href{\lzurl/MathEconLibExamples/Probability/Lorenz.lean\#L#1}{\byHua{#2}}}
+% Gini coefficient: fixed commit of the branch of pull request #873 (fork mycaule/matheconlib).
+\newcommand{\giurl}{https://github.com/mycaule/matheconlib/blob/c28ea26a9b9a449946a2238ce9502cbb35a0c757}
+\newcommand{\GN}[2]{\href{\giurl/MathEconLib/Probability/FinDist/Gini.lean\#L#1}{\byHua{#2}}}
+\newcommand{\GX}[2]{\href{\giurl/MathEconLibExamples/Probability/Lorenz.lean\#L#1}{\byHua{#2}}}
+\newcommand{\approvedpr}[1]{\marginpar{\raggedright\footnotesize\color{green!45!black}Pull request \##1, approved}}
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
 \newtheorem{theorem}{Theorem}
@@ -49,7 +54,7 @@
 \title{Lorenz curves and top shares from a few quantiles\\[2pt]
 \large The mathematics behind matheconlib \#588}
 \author{Michel Hua}
-\date{Draft, 12 December 2026; revised 14 December 2026}
+\date{Draft, 12 December 2026; revised 20 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -65,7 +70,8 @@ to $(1,1)$ below the diagonal. A reported quantile bounds the bottom mass, the b
 several levels, and the resulting lower bound on a top share is sharp. Applied to the median,
 90th percentile and mean of Table~1 of OpenAI's report on inference energy and water
 \cite{openai}, it shows that the top tenth of queries accounts for at least 57\,\% of the energy,
-and the top half for at least 94\,\%.
+and the top half for at least 94\,\%. A last section gives the Gini coefficient its pairwise form,
+without sorting the outcomes (pull request \#873).
 \end{abstract}
 
 \section{Status and conventions}
@@ -85,7 +91,10 @@ statement whose content Bo Cowgill specified in his comment on issue \#588 is in
 
 That comment also settled the design: the bottom mass is defined by fractional weights inside
 matheconlib's finite distributions, in a file next to their events and expectations, and the Gini
-coefficient is left for a follow-up.
+coefficient is left for a follow-up. That follow-up is pull request \#873, approved by Bo Cowgill
+on 19 December 2026 and awaiting merge, cited at commit
+\href{https://github.com/mycaule/matheconlib/commit/c28ea26a9b9a449946a2238ce9502cbb35a0c757}{\texttt{c28ea26}}
+of the branch \texttt{mycaule/gini} (Section~\ref{sec:gini}).
 
 \section{Finite distributions and the bottom mass}
 
@@ -363,11 +372,45 @@ $p=\frac9{10}$ is the top-decile share.}
 The theorems take the rounded figures of the report as exact, and use each quantile only through
 the inequality $p\le\Prob\{x\le q\}$. They say nothing about which queries form the top tenth.
 
+\section{The Gini coefficient}\label{sec:gini}
+
+The Gini coefficient is one minus twice the area under the Lorenz curve,
+$G=1-2\int_0^1L(p)\,dp$ (\GN{54}{gini}). Two conventions are fixed by the definition. At zero mean
+the Lorenz curve is identically zero and $G=1$, the all-zero distribution included; the usual
+reading as relative inequality assumes a nonnegative quantity with positive mean.
+
+The bottom mass on $[0,1]$ is a sum of one ramp per outcome: outcome $a$ enters linearly between
+the mass strictly below $f(a)$ and the mass weakly below it, and outcomes tied at a value share in
+proportion to their weights (\GN{74}{bottomMass\_eq\_sum\_ramp}). If the value $f(a)$ has total
+mass zero, the two endpoints coincide and the ramp contributes nothing. No sorting of the
+outcomes is needed, and each ramp integrates in closed form (\GN{176}{integral\_bottomMass}):
+\[
+  \int_0^1B(p)\,dp=\sum_a d_a\,f(a)\Bigl(1-\tfrac12\bigl(\Prob\{f<f(a)\}+\Prob\{f\le f(a)\}\bigr)\Bigr).
+\]
+
+\begin{theorem}[\GN{210}{gini\_eq\_sum\_abs}]\label{th:gini}\approvedpr{873}
+If the mean $\mu$ is nonzero,
+\[
+  G=\frac{1}{2\mu}\sum_a\sum_b d_a d_b\,\bigl|f(a)-f(b)\bigr|.
+\]
+\end{theorem}
+
+\begin{proof}
+Expand the closed form of the area: the pair $(a,b)$ contributes
+$d_ad_bf(a)\bigl(2[f(b)<f(a)]+2[f(b)\le f(a)]-2\bigr)$ to $2\mu-4\int_0^1B$. Adding the
+contributions of $(a,b)$ and $(b,a)$ gives $2d_ad_b|f(a)-f(b)|$ in each of the three cases
+$f(a)<f(b)$, $f(a)=f(b)$, $f(a)>f(b)$, and $G=1-2\int_0^1B/\mu$.
+\end{proof}
+
+Nonnegativity of $f$ is not needed. For the distribution with mass $3/4$ at $0$ and $1/4$ at $4$,
+the mean is $1$ and $G=2\cdot\frac34\cdot\frac14\cdot4/2=3/4$ (\GX{318}{unequalCutoff\_gini}).
+
 \section{Further work}
 
 \begin{itemize}
-\item \emph{The Gini coefficient}, $1-2\int_0^1L$, left for a follow-up as agreed in the issue.
-The top share is written $1-L(p)$, with no separate definition.
+\item \emph{Scaling.} A proportional tax at a rate $0\le\tau<1$ multiplies net incomes by
+$1-\tau$ and leaves the Gini coefficient unchanged; Bo Cowgill's draft pull request \#885 proves
+the invariance under positive scaling.
 \item \emph{The Lorenz order} and the theorem of Jakobsson and Fellman relating it to progressive
 taxes, which the progressive-tax note of this series lists as later work.
 \item \emph{Measures beyond finite distributions}, through Gastwirth's quantile-function
@@ -378,7 +421,8 @@ definition \cite{gastwirth}.
 Bo Cowgill's comment on issue \#588 fixed the definition by fractional weights, the placement next
 to the finite distributions, the inclusion of the top-share bound for a positive mean, the
 hypothesis $0\le p_1$ of the stacked bound, and left the Gini coefficient for later; in the review
-of pull request \#595 he corrected the two-sided reading of the extremal distribution. Jingyuan Li
+of pull request \#595 he corrected the two-sided reading of the extremal distribution, and his review
+of pull request \#873 checked the conventions at zero mean and zero-mass ties. Jingyuan Li
 recomputed every bound of the example in exact rationals and suggested the weaker hypotheses on
 the mean, the rounding caveat and the link with Shorrocks's generalized Lorenz curve. The Lean code
 and this note were written with the help of a language model (Claude, Anthropic); the author has

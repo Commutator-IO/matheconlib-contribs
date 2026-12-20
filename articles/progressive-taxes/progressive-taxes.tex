@@ -26,14 +26,25 @@
 \newcommand{\incrementreview}{https://github.com/matheconlib/matheconlib/pull/406\#issuecomment-7362128658}
 % Lean sources: fixed commits of the branches of pull requests #406 (taxation) and #412
 % (redistribution), fork mycaule/matheconlib.
-\newcommand{\txurl}{https://github.com/mycaule/matheconlib/blob/8661bf6a07f670683da5d428a8ab7cab50a3d0c1}
-\newcommand{\rdurl}{https://github.com/mycaule/matheconlib/blob/56327d7094f4848af89ae44c6a452f7f25e647a8}
+\newcommand{\txurl}{https://github.com/mycaule/matheconlib/blob/15d9d939931686eadc7b92fb7fed70e445562a69}
+\newcommand{\rdurl}{https://github.com/mycaule/matheconlib/blob/e258f82d6253130c031fb4d3e95582db939b220f}
 \newcommand{\SC}[2]{\href{\txurl/MathEconLib/Taxation/Schedule.lean\#L#1}{\byHua{#2}}}
 \newcommand{\BR}[2]{\href{\txurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
 \newcommand{\BX}[2]{\href{\txurl/MathEconLibExamples/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
 \newcommand{\TS}[2]{\href{\txurl/MathEconLibTest/Taxation/Schedule.lean\#L#1}{\byHua{#2}}}
 \newcommand{\DS}[2]{\href{\rdurl/MathEconLib/ForMathlib/Analysis/Convex/DoublyStochasticMatrix.lean\#L#1}{\byHua{#2}}}
 \newcommand{\RX}[2]{\href{\rdurl/MathEconLibExamples/Taxation/Redistribution.lean\#L#1}{\byHua{#2}}}
+% Follow-up pull requests #887 (flat-option), #888 (threshold-rates), #889 (wages-dividends).
+\newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/980e74c73eb90e63db2e9e47d062710b392e2505}
+\newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}
+\newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/e429eb1d315a92a9f21613ae8672a55a76445487}
+\newcommand{\FO}[2]{\href{\flurl/MathEconLib/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
+\newcommand{\FX}[2]{\href{\flurl/MathEconLibExamples/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
+\newcommand{\TRT}[2]{\href{\thurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
+\newcommand{\TRX}[2]{\href{\thurl/MathEconLibExamples/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
+\newcommand{\WD}[2]{\href{\wdurl/MathEconLib/Taxation/WagesDividends.lean\#L#1}{\byHua{#2}}}
+\newcommand{\WX}[2]{\href{\wdurl/MathEconLibExamples/Taxation/WagesDividends.lean\#L#1}{\byHua{#2}}}
+\newcommand{\approvedpr}[1]{\marginpar{\raggedright\footnotesize\color{green!45!black}Pull request \##1, approved}}
 \newcommand{\inreview}[1]{\marginpar{\raggedright\footnotesize\color{orange!70!black}Pull request \##1, in review}}
 
 \newtheorem{theorem}{Theorem}
@@ -54,7 +65,7 @@
 \title{Progressive income taxes: average rates, brackets and income splitting\\[2pt]
 \large The mathematics behind matheconlib \#399 and \#401}
 \author{Michel Hua}
-\date{Draft, 3 December 2026}
+\date{Draft, 20 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -67,18 +78,28 @@ under issue \#399 (pull request \#406): net income and the absence of tax traps,
 and its monotonicity, the two inequalities of income splitting, and bracket schedules as a
 constructor of tax functions, with the exact increment inside a bracket. A last section proves the
 redistribution inequality of issue \#401 (pull request \#412), which makes equal sharing a special
-case of a theorem on doubly stochastic matrices.
+case of a theorem on doubly stochastic matrices. Three follow-ups to the design review complete the
+picture: the marginal rates of a schedule at its thresholds as one-sided derivatives (pull request
+\#888), the choice between a schedule and a flat rate, whose preferred set is an initial interval
+with no promised switching point (\#887), and an owner-manager's split of a profit between wages
+and dividends, with one-sided first-order conditions at the kinks (\#889).
 \end{abstract}
 
 \section{Status and conventions}
 
-The Lean code is in review in pull request \#406, on the branch
+The Lean code of the first sections is in pull request \#406, approved by Bo Cowgill on
+14 December 2026 and awaiting merge, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/taxation}{\texttt{mycaule/taxation}}, cited at
-commit \href{https://github.com/mycaule/matheconlib/commit/8661bf6a07f670683da5d428a8ab7cab50a3d0c1}{\texttt{8661bf6}}, and
+commit \href{https://github.com/mycaule/matheconlib/commit/15d9d939931686eadc7b92fb7fed70e445562a69}{\texttt{15d9d93}}, and
 Section~\ref{sec:redistribution} in pull request \#412, stacked on it, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/redistribution}{\texttt{mycaule/redistribution}},
-cited at commit \href{https://github.com/mycaule/matheconlib/commit/56327d7094f4848af89ae44c6a452f7f25e647a8}{\texttt{56327d7}}. Their
-statements may still change. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
+cited at commit \href{https://github.com/mycaule/matheconlib/commit/e258f82d6253130c031fb4d3e95582db939b220f}{\texttt{e258f82}}.
+Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887 and \#889, each
+stacked on \#406 and in review, cited at commits
+\href{https://github.com/mycaule/matheconlib/commit/ea79368e48f4dacf8b1b3b1b0651b17bdd524982}{\texttt{ea79368}},
+\href{https://github.com/mycaule/matheconlib/commit/980e74c73eb90e63db2e9e47d062710b392e2505}{\texttt{980e74c}} and
+\href{https://github.com/mycaule/matheconlib/commit/e429eb1d315a92a9f21613ae8672a55a76445487}{\texttt{e429eb1}}. Statements
+still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
 statements. Statements whose content Bo Cowgill specified in his design review of issue \#399 are
 in \textcolor{penCowgill}{purple}, with a link to the review in the margin.
 
@@ -94,7 +115,7 @@ The net income of $x$ is $x-T(x)$ (\SC{46}{netIncome}), and the average rate is 
 (\SC{64}{averageRate\_zero}); every economic statement about it takes positive incomes.
 
 \begin{suggested}{\review}
-\begin{proposition}[No tax trap, \SC{53}{netIncome\_lt\_netIncome\_iff}, \SC{59}{strictMonoOn\_netIncome}]\inreview{406}\suggestedmark
+\begin{proposition}[No tax trap, \SC{53}{netIncome\_lt\_netIncome\_iff}, \SC{59}{strictMonoOn\_netIncome}]\approvedpr{406}\suggestedmark
 Net income is larger at $y$ than at $x$ exactly when $T(y)-T(x)<y-x$. In particular, if tax
 rises by less than income between any two points of a set, net income is strictly increasing on
 that set.
@@ -104,7 +125,7 @@ that set.
 The condition is the division-free form of ``every marginal rate is below one''; it makes no
 assumption of differentiability.
 
-\begin{theorem}[\SC{71}{monotoneOn\_averageRate}, \SC{79}{averageRate\_le\_div\_sub}]\label{th:avg}\inreview{406}
+\begin{theorem}[\SC{71}{monotoneOn\_averageRate}, \SC{79}{averageRate\_le\_div\_sub}]\label{th:avg}\approvedpr{406}
 Let $T$ be convex on $[0,\infty)$ with $T(0)=0$. Then the average rate is nondecreasing on
 $(0,\infty)$, and for $0<x<y$,
 \[
@@ -129,7 +150,7 @@ the joint income split equally, $2T\bigl((a+b)/2\bigr)$, as in the French \emph{
 conjugal}. For a progressive tax the three are ordered.
 
 \begin{suggested}{\review}
-\begin{theorem}[\SC{86}{sum\_tax\_le\_tax\_sum}, \SC{103}{tax\_add\_tax\_le}]\label{th:upper}\inreview{406}\suggestedmark
+\begin{theorem}[\SC{86}{sum\_tax\_le\_tax\_sum}, \SC{103}{tax\_add\_tax\_le}]\label{th:upper}\approvedpr{406}\suggestedmark
 Suppose the average rate of $T$ is nondecreasing on $(0,\infty)$ and $T(0)=0$. For nonnegative
 shares $x_1,\dots,x_n$,
 \[
@@ -150,7 +171,7 @@ test applies the theorem to it (\TS{72}{test}). For a convex
 tax with $T(0)=0$, Theorem~\ref{th:avg} supplies the hypothesis
 (\SC{109}{sum\_tax\_le\_tax\_sum\_of\_convexOn}).
 
-\begin{theorem}[Equal sharing, \SC{116}{card\_mul\_tax\_div\_card\_le\_sum}, \SC{130}{two\_mul\_tax\_half\_le}]\label{th:lower}\inreview{406}
+\begin{theorem}[Equal sharing, \SC{116}{card\_mul\_tax\_div\_card\_le\_sum}, \SC{130}{two\_mul\_tax\_half\_le}]\label{th:lower}\approvedpr{406}
 Let $T$ be convex on $[0,\infty)$ and $n\ge1$. For nonnegative shares $x_1,\dots,x_n$,
 \[
   n\,T\Bigl(\frac1n\sum_i x_i\Bigr)\le\sum_i T(x_i).
@@ -180,7 +201,7 @@ theorems. Equal adjacent rates make a threshold irrelevant, so different data ca
 function. The tax vanishes at zero and is continuous (\BR{74}{tax\_zero},
 \BR{79}{continuous\_tax}).
 
-\begin{theorem}[\BR{161}{tax\_sub\_tax\_le}, \BR{171}{le\_tax\_sub\_tax}]\label{th:increments}\inreview{406}
+\begin{theorem}[\BR{161}{tax\_sub\_tax\_le}, \BR{171}{le\_tax\_sub\_tax}]\label{th:increments}\approvedpr{406}
 If every rate is at most $\rho$, then $T(y)-T(x)\le\rho\,(y-x)$ for $x\le y$. If every rate is at
 least $\rho$, then $\rho\,(y-x)\le T(y)-T(x)$.
 \end{theorem}
@@ -201,7 +222,7 @@ Lean the summation by parts is an induction on the number of thresholds.
 
 The proof uses no ordering of the rates, so the consequences hold for any schedule.
 
-\begin{corollary}[\BR{184}{tax\_sub\_tax\_lt}, \BR{192}{strictMono\_netIncome}, \BR{195}{monotone\_tax}, \BR{198}{tax\_nonneg}]\inreview{406}
+\begin{corollary}[\BR{184}{tax\_sub\_tax\_lt}, \BR{192}{strictMono\_netIncome}, \BR{195}{monotone\_tax}, \BR{198}{tax\_nonneg}]\approvedpr{406}
 If every rate is below $1$, net income is strictly increasing. If every rate is nonnegative, the
 tax is nondecreasing, and nonnegative on $[0,\infty)$.
 \end{corollary}
@@ -215,7 +236,7 @@ nonnegativity.
 Inside one bracket the increment is exact.
 
 \begin{suggested}{\incrementreview}
-\begin{corollary}[\BR{137}{tax\_sub\_tax\_eq\_rate\_mul}]\label{cor:within}\inreview{406}\suggestedmark
+\begin{corollary}[\BR{137}{tax\_sub\_tax\_eq\_rate\_mul}]\label{cor:within}\approvedpr{406}\suggestedmark
 Let $x\le y$ lie in bracket $j$: $t_i\le x$ for every threshold below it ($i<j$) and $y\le t_i$
 for every threshold above it ($i\ge j$). Then $T(y)-T(x)=r_j\,(y-x)$.
 \end{corollary}
@@ -226,7 +247,7 @@ For $i<j$ both hinges are active and $d_i=y-x$; for $i\ge j$ both vanish and $d_
 $r_0(y-x)+\sum_{i<j}(r_{i+1}-r_i)(y-x)$ telescopes to $r_j(y-x)$.
 \end{proof}
 
-\begin{theorem}[\BR{202}{convexOn\_tax}]\inreview{406}
+\begin{theorem}[\BR{202}{convexOn\_tax}]\approvedpr{406}
 If the rates are nondecreasing, the tax is convex on $[0,\infty)$.
 \end{theorem}
 
@@ -240,7 +261,7 @@ Theorems~\ref{th:avg}, \ref{th:upper} and~\ref{th:lower} then apply to a schedul
 nondecreasing rates.
 
 \begin{suggested}{\review}
-\begin{example}[\BX{33}{threeBrackets}]\label{ex:brackets}\inreview{406}\suggestedmark
+\begin{example}[\BX{33}{threeBrackets}]\label{ex:brackets}\approvedpr{406}\suggestedmark
 Take the thresholds $1$ and $3$ and the rates $0$, $1/5$, $2/5$, so that
 $T(x)=\tfrac15\max(x-1,0)+\tfrac15\max(x-3,0)$ (\BX{39}{threeBrackets\_tax}). A couple earning
 $1/2$ and $7/2$ pays $0+3/5$ when taxed separately. Equal sharing, $2$ each, costs $2/5$; taxing
@@ -329,21 +350,141 @@ The total tax falls from $4/5$ to $T(1)+T(3)=0+2/5$, the total under equal shari
 The theorem is one direction of the classical link between convex functions and majorization,
 whose full equivalence, like the Lorenz order, is left to a separate design.
 
+\section{Marginal rates at the thresholds}\label{sec:thresholds}
+
+Inside a bracket the tax is affine (Corollary~\ref{cor:within}), so its derivative there is the
+bracket's rate. At a threshold the schedule has a kink, and the design review asks to keep both
+one-sided derivatives rather than choose one.
+
+\begin{suggested}{\review}
+\begin{theorem}[\TRT{198}{hasDerivAt\_tax}, \TRT{218}{hasDerivWithinAt\_tax\_Iic}, \TRT{235}{hasDerivWithinAt\_tax\_Ici}]\label{th:thresholds}\inreview{888}\suggestedmark
+At an income strictly inside bracket $j$ the tax is differentiable with derivative $r_j$. At the
+threshold $t_j$ its derivative from the left, within $(-\infty,t_j]$, is $r_j$, and its
+derivative from the right, within $[t_j,\infty)$, is $r_{j+1}$.
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+Near an interior income, and on the side of a threshold that lies in one bracket, the tax agrees
+with the affine function of Corollary~\ref{cor:within}, whose derivative is the bracket's rate;
+a function that agrees with another near a point, within a set, has the same derivative within
+that set.
+\end{proof}
+
+No sign or order of the rates is assumed. When two adjacent rates are equal the threshold is
+irrelevant and the two one-sided derivatives give an ordinary one
+(\TRT{252}{hasDerivAt\_tax\_threshold}). For the schedule of Example~\ref{ex:brackets} the derivative
+at income $2$ is $1/5$, and at the threshold $3$ the left rate is $1/5$ and the right rate $2/5$
+(\TRX{82}{threeBrackets\_hasDerivAt\_two}, \TRX{90}{threeBrackets\_hasDerivWithinAt\_Iic\_three},
+\TRX{99}{threeBrackets\_hasDerivWithinAt\_Ici\_three}).
+
+\section{A schedule or a flat rate}\label{sec:flat}
+
+A taxpayer with other income $w\ge0$ receives an extra income $d\ge0$, which can be taxed either
+through the schedule, on a base $a\,d$ with $a\ge0$, or at a flat rate $\tau$. The extra tax cost
+of the schedule relative to the flat option is
+\[
+  D(d)=T(w+a\,d)-T(w)-\tau d
+\]
+(\FO{48}{scheduleExtraCost}); positive values favour the flat option, and $D(0)=0$.
+
+\begin{suggested}{\review}
+\begin{theorem}[\FO{58}{convexOn\_scheduleExtraCost}, \FO{72}{convex\_scheduleExtraCost\_nonpos}, \FO{84}{scheduleExtraCost\_nonpos\_of\_le}, \FO{96}{scheduleExtraCost\_pos\_of\_le}]\label{th:flat}\inreview{887}\suggestedmark
+Let $T$ be convex on $[0,\infty)$. Then $D$ is convex on $[0,\infty)$, and the set
+$\{d\ge0 : D(d)\le0\}$ where the schedule is weakly preferred is convex and contains $0$: it is an
+initial interval, possibly unbounded. If $0\le d_1\le d_2$, then $D(d_2)\le0$ implies $D(d_1)\le0$,
+and $D(d_1)>0$ implies $D(d_2)>0$.
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+$D$ is $T$ composed with an affine map of $d$, minus constants and a linear term, hence convex,
+and a sublevel set of a convex function is convex (Mathlib's \texttt{ConvexOn.convex\_le}). If
+$D(d_2)\le0$ and $0\le d_1\le d_2$, write $d_1$ as a convex combination of $0$ and $d_2$; then
+$D(d_1)\le\max(D(0),D(d_2))\le0$.
+\end{proof}
+
+The theorem does not promise a single switching point, and the review asked for exactly this
+caution. With no tax and $\tau=1/2$, $D(d)=-d/2$: the schedule is preferred everywhere and no
+threshold $c$ satisfies $D(d)\le0\iff d\le c$ (\FX{43}{zeroTax\_scheduleExtraCost},
+\FX{54}{zeroTax\_not\_exists\_switch}). With $T(x)=\tau x$ and $a=1$, $D=0$: every $d$ is a tie
+(\FX{61}{linearTax\_scheduleExtraCost}). The hypothesis $a\le1$ of the issue is not needed.
+
+\begin{example}[\FX{67}{threeBrackets\_scheduleExtraCost\_nonpos\_iff}, \FX{72}{threeBrackets\_preference\_set}, \FX{89}{threeBrackets\_flat\_preferred}]\inreview{887}
+For the schedule of Example~\ref{ex:brackets} with $w=1$, $a=1$ and $\tau=3/10$,
+$D(d)=-d/10$ for $d\le2$ and $D(d)=d/10-2/5$ beyond. The schedule is weakly preferred exactly on
+$[0,4]$, with a tie at $4$ (\FX{79}{threeBrackets\_scheduleExtraCost\_four}); $D(5)=1/10$, and
+Theorem~\ref{th:flat} then gives the flat rate strictly for every $d\ge5$.
+\end{example}
+
+\section{Wages or distributed profit}\label{sec:wages}
+
+An owner-manager has a profit $\pi\ge0$ before pay. A wage $w$ costs the firm $Aw$, with $A=1+c$
+for a payroll rate $c$, and leaves the profit $y=\pi-Aw$
+(\WD{82}{remainingProfit}). The wage is taxed by a personal schedule $T$, the remaining profit by a
+corporate schedule $C$, and what is distributed at a flat dividend rate $\delta$, so the owner's
+net income is
+\[
+  N(w)=\bigl(w-T(w)\bigr)+(1-\delta)\bigl(y-C(y)\bigr)
+\]
+(\WD{90}{ownerNetIncome}), on the funded wages $\{w\ge0 : y\ge0\}=[0,\pi/A]$ when $A>0$
+(\WD{86}{fundedWages}, \WD{132}{fundedWages\_eq\_Icc}). The chosen wages are the funded wages
+that maximize $N$, recorded with matheconlib's choice functions, which keep feasibility as well
+as maximization (\WD{94}{ownerChoice}, \WD{103}{mem\_ownerChoice\_iff}). The model is an
+adaptation of the tax-factor comparison of Miller \cite[§III]{miller}, who compares debt and
+equity under corporate and personal taxes; the payroll wedge is our addition, and his financing
+and equilibrium results are not formalized.
+
+\begin{proposition}[\WD{155}{concaveOn\_ownerNetIncome}, \WD{170}{mem\_ownerChoice\_of\_isLocalMaxOn}, \WD{185}{ownerChoice\_nonempty}]\inreview{889}
+If $T$ and $C$ are convex on $[0,\infty)$ and $\delta\le1$, $N$ is concave on the funded wages,
+and a local maximum there is a chosen wage. If $T$ and $C$ are continuous on $[0,\infty)$, $A>0$
+and $\pi\ge0$, a chosen wage exists.
+\end{proposition}
+
+Concavity follows because $y$ is affine in $w$ and both net incomes are concave; the passage from
+local to global, and existence on the compact interval, are Mathlib's.
+
+\begin{suggested}{\review}
+\begin{theorem}[One-sided conditions, \WD{238}{marginal\_left\_of\_mem\_ownerChoice},\\ \WD{253}{marginal\_right\_of\_mem\_ownerChoice}]\label{th:wages}\inreview{889}\suggestedmark
+Let $w$ be a chosen wage with $A\ge0$, $y=\pi-Aw$, and one-sided derivatives $T'_\pm(w)$ and
+$C'_\pm(y)$. Then
+\[
+  w>0\implies 1-T'_-(w)\ge A(1-\delta)\bigl(1-C'_+(y)\bigr),\qquad
+  y>0\implies 1-T'_+(w)\le A(1-\delta)\bigl(1-C'_-(y)\bigr).
+\]
+At an interior wage where both taxes are differentiable, $1-T'(w)=A(1-\delta)\bigl(1-C'(y)\bigr)$
+(\WD{269}{marginal\_eq\_of\_mem\_ownerChoice}).
+\end{theorem}
+\end{suggested}
+
+\begin{proof}
+At a maximum, the derivative of $N$ from the left is nonnegative and from the right nonpositive.
+Raising $w$ lowers $y$, so the right side of $w$ meets the left side of $y$ and conversely: the
+derivative of $N$ from the left is $1-T'_-(w)-A(1-\delta)(1-C'_+(y))$, and from the right
+$1-T'_+(w)-A(1-\delta)(1-C'_-(y))$ (\WD{215}{hasDerivWithinAt\_ownerNetIncome\_Iic},
+\WD{226}{hasDerivWithinAt\_ownerNetIncome\_Ici}). Mathlib has no one-sided version of Fermat's
+rule for a maximum within a set, so the pull request proves the two signs from the limit of slopes.
+\end{proof}
+
+With flat rates $T(x)=tx$ and $C(y)=\kappa y$, $N$ is affine in $w$ (\WD{280}{ownerNetIncome\_flat})
+and the comparison of $1-t$ with $A(1-\delta)(1-\kappa)$ decides: all wages, $w=\pi/A$, when the
+first is larger; all dividends, $w=0$, when it is smaller; every funded wage when they are equal
+(\WD{290}{ownerChoice\_flat\_of\_lt}, \WD{308}{ownerChoice\_flat\_of\_gt},
+\WD{325}{ownerChoice\_flat\_of\_eq}). Ties are kept.
+
+\begin{example}[\WX{47}{wagesChoice}, \WX{56}{dividendsChoice}, \WX{65}{tieChoice}]\inreview{889}
+Take $\pi=10$, $c=1/4$, $\delta=1/5$ and $\kappa=1/2$, so $A(1-\delta)(1-\kappa)=1/2$ and the funded
+wages are $[0,8]$. A personal rate $t=2/5$ chooses $w=8$, for a net income of $24/5$ against $4$
+when all is distributed; $t=3/5$ chooses $w=0$, for $4$ against $16/5$; and $t=1/2$ makes every
+$w\in[0,8]$ a choice, both corners giving $4$.
+\end{example}
+
 \section{Further work}
 
 The issue lists the following as later steps.
 \begin{itemize}
-\item \emph{Marginal rates at the thresholds}, as one-sided derivatives; the exact increment
-within a bracket (Corollary~\ref{cor:within}) is their finite form.
-\item \emph{Wages or distributed profit.} An owner-manager splits a profit $\pi$ between wages $w$
-and distributions taxed by a corporate schedule $C$ and a flat dividend rate $\delta\le1$. Net
-income is concave in $w$ when $T$ and $C$ are convex, and at an interior optimum the one-sided
-marginal rates satisfy, with $A=1+c$ for a contribution rate $c$ and $y=\pi-Aw$,
-\[
-  1-T'_-(w)\ge A(1-\delta)\bigl(1-C'_+(y)\bigr),\qquad
-  1-T'_+(w)\le A(1-\delta)\bigl(1-C'_-(y)\bigr).
-\]
-With flat rates this is an adaptation of the tax-factor comparison of Miller \cite[§III]{miller}.
+\item \emph{Kinks in the wage choice.} A worked example of Section~\ref{sec:wages} with bracket
+schedules, a selected chosen wage, and the finite search over the kinks of $T$ and $C$.
 \item \emph{Measures of progression} \cite{musgrave-thin} and the theorem of Jakobsson and Fellman
 \cite{jakobsson,fellman}: a tax reduces inequality in the Lorenz order on every income
 distribution exactly when its average rate is nondecreasing.
@@ -353,7 +494,9 @@ distribution exactly when its average rate is nondecreasing.
 The design of this work owes most to Bo Cowgill, whose review of issue \#399 fixed the
 representation (tax functions, with bracket schedules as a constructor), the weaker hypothesis of
 the upper splitting bound, the division-free form of the no-trap condition, the worked example,
-the exact increment within a bracket, and the redistribution follow-up of issue \#401. The Lean code and this note were written with
+the exact increment within a bracket, the redistribution follow-up of issue \#401, the one-sided
+rates at the thresholds, the initial interval in place of a switching point with its two
+counterexamples, and the one-sided conditions of the wage choice with Miller's attribution. The Lean code and this note were written with
 the help of a language model (Claude, Anthropic); the author has read and checked them. These thanks do not commit the people named to the content; remaining errors are the author's.
 
 \begin{thebibliography}{9}

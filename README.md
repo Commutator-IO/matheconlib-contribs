@@ -9,8 +9,8 @@ Published at <https://commutator-io.github.io/matheconlib-contribs/>.
 | Article | Source | matheconlib |
 | --- | --- | --- |
 | Pigouvian taxes and emission caps as supporting prices (draft) | [`articles/supporting-prices/`](articles/supporting-prices/) | #356, #359, #373, #382 |
-| Progressive income taxes: average rates, brackets and income splitting (draft) | [`articles/progressive-taxes/`](articles/progressive-taxes/) | #399, #401, #406 |
-| Lorenz curves and top shares from a few quantiles (draft) | [`articles/lorenz-top-shares/`](articles/lorenz-top-shares/) | #588, #595 |
+| Progressive income taxes: average rates, brackets and income splitting (draft) | [`articles/progressive-taxes/`](articles/progressive-taxes/) | #399, #401, #406, #412, #887, #888, #889 |
+| Lorenz curves and top shares from a few quantiles (draft) | [`articles/lorenz-top-shares/`](articles/lorenz-top-shares/) | #588, #595, #873 |
 
 Each article lives in its own folder under `articles/`; the workflow
 `.github/workflows/pages.yml` compiles every `articles/*/*.tex` with Tectonic and publishes the
