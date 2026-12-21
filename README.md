@@ -4,7 +4,7 @@ Notes explaining the mathematics behind contributions to
 [matheconlib](https://github.com/matheconlib/matheconlib), a Lean 4 library of machine-checked
 mathematical economics. Drafts, not peer-reviewed.
 
-Published at <https://commutator-io.github.io/matheconlib-contribs/>.
+Published at <https://matheconlib-contribs.commutator.io/>.
 
 | Article | Source | matheconlib |
 | --- | --- | --- |
