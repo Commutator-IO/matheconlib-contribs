@@ -9,7 +9,7 @@
 \usepackage{booktabs}
 \usepackage[para]{footmisc}
 % Lean references sit in run-in footnotes.
-\setlength{\skip\footins}{6pt plus 2pt minus 2pt}
+\setlength{\skip\footins}{8pt plus 2pt minus 2pt}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 \usepackage{tikz}
@@ -112,7 +112,7 @@ mass carries. When an outcome sits across the cutoff, or several outcomes tie at
 $p$'' has to take part of an atom. Fractional weights do this.
 
 \begin{definition}
-\footnote{Lean: \LZ{80}{partialWeights}, \LZ{86}{bottomMass}, \LZ{90}{lorenz}.}%
+\footnote{\LZ{80}{partialWeights}, \LZ{86}{bottomMass}, \LZ{90}{lorenz}.}%
 A \emph{partial weight} of mass $p$ is a vector $w:\alpha\to\R$ with $0\le w(a)\le d(a)$ for every
 $a$ and $\sum_aw(a)=p$; let $W(p)$ be their set. The \emph{bottom mass} and the \emph{Lorenz
 curve} are
@@ -134,16 +134,16 @@ For $p$ outside $[0,1]$ there is no partial weight, and Lean's real infimum of a
 $0$. Every statement below therefore takes $p\in[0,1]$, or a hypothesis that implies it.
 
 \begin{proposition}[Attainment\footnotemark]
-\footnotetext{Lean: \LZ{143}{exists\_mem\_partialWeights\_bottomMass\_eq}.}
+\footnotetext{\LZ{143}{exists\_mem\_partialWeights\_bottomMass\_eq}.}
 For $p\in[0,1]$ some partial weight $w\in W(p)$ satisfies $B(p)=\sum_aw(a)f(a)$.
 \end{proposition}
 
 \begin{proof}
 The set $W(p)$ is the intersection of the box $\{0\le w\le d\}$ with the hyperplane
-$\{\sum_aw(a)=p\}$, hence compact\footnote{Lean: \LZ{107}{isCompact\_partialWeights}.}. It contains $p\,d$,\footnote{Lean: \LZ{116}{mul\_pmf\_mem\_partialWeights}.} so it is nonempty. The map $w\mapsto\sum_aw(a)f(a)$ is
+$\{\sum_aw(a)=p\}$, hence compact\footnote{\LZ{107}{isCompact\_partialWeights}.}. It contains $p\,d$,\footnote{\LZ{116}{mul\_pmf\_mem\_partialWeights}.} so it is nonempty. The map $w\mapsto\sum_aw(a)f(a)$ is
 linear, hence continuous, and attains its minimum on a nonempty compact set; the minimum is the
-infimum, since the values are bounded below\footnote{Lean: \LZ{129}{bddBelow\_range\_sum\_mul}.} and $B(p)$ is at
-most the value of every partial weight\footnote{Lean: \LZ{136}{bottomMass\_le}.}.
+infimum, since the values are bounded below\footnote{\LZ{129}{bddBelow\_range\_sum\_mul}.} and $B(p)$ is at
+most the value of every partial weight\footnote{\LZ{136}{bottomMass\_le}.}.
 \end{proof}
 
 All the proofs that follow pick an optimal partial weight and modify it.
@@ -151,7 +151,7 @@ All the proofs that follow pick an optimal partial weight and modify it.
 \section{The shape of the Lorenz curve}
 
 \begin{proposition}\label{prop:bottom}
-\footnote{Lean: \LZ{159}{bottomMass\_zero}, \LZ{167}{bottomMass\_one}, \LZ{180}{bottomMass\_le\_mul\_expect}, \LZ{190}{convexOn\_bottomMass}, \LZ{212}{monotoneOn\_bottomMass}, \LZ{153}{bottomMass\_nonneg}.}%
+\footnote{\LZ{159}{bottomMass\_zero}, \LZ{167}{bottomMass\_one}, \LZ{180}{bottomMass\_le\_mul\_expect}, \LZ{190}{convexOn\_bottomMass}, \LZ{212}{monotoneOn\_bottomMass}, \LZ{153}{bottomMass\_nonneg}.}%
 The bottom mass satisfies $B(0)=0$, $B(1)=\mu$ and $B(p)\le p\,\mu$ for $p\in[0,1]$, and it is
 convex on $[0,1]$. If $f\ge0$, it is also nonnegative and nondecreasing on $[0,1]$.
 \end{proposition}
@@ -169,7 +169,7 @@ Convexity uses no sign of $f$, so it holds for net incomes or any signed quantit
 monotonicity and nonnegativity need $f\ge0$. Dividing by the mean gives the usual picture.
 
 \begin{corollary}
-\footnote{Lean: \LZ{396}{lorenz\_zero}, \LZ{400}{lorenz\_one}, \LZ{404}{lorenz\_le\_self}, \LZ{413}{lorenz\_nonneg}, \LZ{417}{monotoneOn\_lorenz}, \LZ{422}{convexOn\_lorenz}.}%
+\footnote{\LZ{396}{lorenz\_zero}, \LZ{400}{lorenz\_one}, \LZ{404}{lorenz\_le\_self}, \LZ{413}{lorenz\_nonneg}, \LZ{417}{monotoneOn\_lorenz}, \LZ{422}{convexOn\_lorenz}.}%
 $L(0)=0$, and $L(1)=1$ when $\mu\ne0$. If $\mu\ge0$, then $L(p)\le p$ on $[0,1]$ and $L$ is convex
 on $[0,1]$. If $f\ge0$, then $L$ is also nonnegative and nondecreasing.
 \end{corollary}
@@ -186,7 +186,7 @@ $p=1/2$, whatever the convention for medians.
 
 \begin{suggested}{\review}
 \begin{theorem}[Stacked bound\footnotemark]\label{th:stacked}\suggestedmark
-\footnotetext{Lean: \LZ{245}{bottomMass\_le\_add}.}
+\footnotetext{\LZ{245}{bottomMass\_le\_add}.}
 Let $0\le p_1\le p_2$ and suppose $p_2\le\Prob\{f\le q_2\}$. Then
 \[
   B(p_2)\le B(p_1)+(p_2-p_1)\,q_2.
@@ -195,7 +195,7 @@ Let $0\le p_1\le p_2$ and suppose $p_2\le\Prob\{f\le q_2\}$. Then
 \end{suggested}
 
 \begin{proof}
-Since probabilities are at most one\footnote{Lean: \LZ{235}{probEvent\_le\_one}.}, both levels lie in $[0,1]$;
+Since probabilities are at most one\footnote{\LZ{235}{probEvent\_le\_one}.}, both levels lie in $[0,1]$;
 let $u$ be optimal at $p_1$. On the outcomes with $f\le q_2$, the mass that $u$ leaves unused is
 $g(a)=d(a)-u(a)$, and $g(a)=0$ elsewhere. Its total $R$ is $\Prob\{f\le q_2\}$ minus the part of
 $u$ on that event, so $R\ge p_2-p_1$, because $u$ has total mass $p_1$. If $R=0$ then $p_1=p_2$
@@ -211,7 +211,7 @@ The hypothesis $0\le p_1$, which the comment on the issue asked for, keeps both 
 where optimal weights exist. No sign condition on $f$ is needed. With $p_1=0$ and $B(0)=0$:
 
 \begin{corollary}[Quantile bound\footnotemark]
-\footnotetext{Lean: \LZ{323}{bottomMass\_le\_of\_quantile}.}
+\footnotetext{\LZ{323}{bottomMass\_le\_of\_quantile}.}
 If $0\le p\le\Prob\{f\le q\}$, then $B(p)\le p\,q$.
 \end{corollary}
 
@@ -219,7 +219,7 @@ Iterating over increasing levels gives a piecewise-linear upper bound on the bot
 lower bound on the top share.
 
 \begin{theorem}\label{th:nlevel}
-\footnote{Lean: \LZ{330}{bottomMass\_le\_sum\_of\_quantiles}, \LZ{430}{one\_sub\_sum\_div\_le\_one\_sub\_lorenz}.}%
+\footnote{\LZ{330}{bottomMass\_le\_sum\_of\_quantiles}, \LZ{430}{one\_sub\_sum\_div\_le\_one\_sub\_lorenz}.}%
 Let $0=p_0\le p_1\le\dots\le p_n$ and $q_0,\dots,q_{n-1}$ with $p_{i+1}\le\Prob\{f\le q_i\}$ for
 $i<n$, and put $S=\sum_{i<n}(p_{i+1}-p_i)\,q_i$. Then $B(p_n)\le S$, and if $\mu>0$,
 \[
@@ -241,7 +241,7 @@ No better bound follows from the same statistics. The key is a case where the bo
 read off.
 
 \begin{proposition}\label{prop:lowerset}
-\footnote{Lean: \LZ{352}{bottomMass\_probEvent\_eq}.}%
+\footnote{\LZ{352}{bottomMass\_probEvent\_eq}.}%
 If $f\le t$ on an event $s$ and $f\ge t$ off it, then $B(\Prob(s))=\sum_{a\in s}d(a)f(a)$.
 \end{proposition}
 
@@ -259,19 +259,19 @@ The extremal distribution puts each block of mass at the highest value its quant
 the rest at a single top value.
 
 \begin{definition}
-\footnote{Lean: \LZ{459}{stackedMass}, \LZ{463}{stackedValue}, \LZ{511}{stackedDist}.}%
+\footnote{\LZ{459}{stackedMass}, \LZ{463}{stackedValue}, \LZ{511}{stackedDist}.}%
 Given levels $0=p_0\le\dots\le p_n\le1$, values $q_0,\dots,q_{n-1}$ and a top value $t$, the
 distribution \texttt{stackedDist} on $\{0,\dots,n\}$ puts mass $p_{i+1}-p_i$ at the point $i<n$,
 where the quantity takes the value $q_i$, and mass $1-p_n$ at the point $n$, where it takes the
 value $t$.
 \end{definition}
 
-Its masses telescope to one, the points below $m\le n$ carry $p_m$,\footnote{Lean: \LZ{519}{probEvent\_stackedDist\_lt}.} and its mean is $S+(1-p_n)\,t$.\footnote{Lean: \LZ{527}{expect\_stackedDist}.} If the $q_i$ are nondecreasing, at least $p_{j+1}$ of its mass
-takes values at most $q_j$;\footnote{Lean: \LZ{540}{le\_probEvent\_stackedDist}.} if moreover $t\ge q_j$ for every
-$j$, Proposition~\ref{prop:lowerset} with $s=\{0,\dots,n-1\}$ gives $B(p_n)=S$.\footnote{Lean: \LZ{552}{bottomMass\_stackedDist}.} Choosing $t$ to match a prescribed mean gives:
+Its masses telescope to one, the points below $m\le n$ carry $p_m$,\footnote{\LZ{519}{probEvent\_stackedDist\_lt}.} and its mean is $S+(1-p_n)\,t$.\footnote{\LZ{527}{expect\_stackedDist}.} If the $q_i$ are nondecreasing, at least $p_{j+1}$ of its mass
+takes values at most $q_j$;\footnote{\LZ{540}{le\_probEvent\_stackedDist}.} if moreover $t\ge q_j$ for every
+$j$, Proposition~\ref{prop:lowerset} with $s=\{0,\dots,n-1\}$ gives $B(p_n)=S$.\footnote{\LZ{552}{bottomMass\_stackedDist}.} Choosing $t$ to match a prescribed mean gives:
 
 \begin{theorem}[Sharpness\footnotemark]\label{th:sharp}
-\footnotetext{Lean: \LZ{586}{exists\_one\_sub\_lorenz\_eq\_of\_quantiles}.}
+\footnotetext{\LZ{586}{exists\_one\_sub\_lorenz\_eq\_of\_quantiles}.}
 Let $0=p_0\le\dots\le p_n<1$, let $q_0\le\dots\le q_{n-1}$, let $S$ be as in
 Theorem~\ref{th:nlevel}, and let $\mu$ be such that the top value $t=(\mu-S)/(1-p_n)$ satisfies
 $t\ge q_j$ for every $j<n$. Then some finite distribution and quantity have mean $\mu$, satisfy
@@ -292,7 +292,7 @@ Theorem~\ref{th:nlevel} with the levels $0,\frac12,\frac9{10}$ and the quantiles
 share.
 
 \begin{proposition}
-\footnote{Lean: \LX{72}{topDecile\_ge\_of\_stats}, \LX{87}{topHalf\_ge\_of\_stats}, \LX{124}{exists\_topDecile\_eq}.}%
+\footnote{\LX{72}{topDecile\_ge\_of\_stats}, \LX{87}{topHalf\_ge\_of\_stats}, \LX{124}{exists\_topDecile\_eq}.}%
 If $\frac12\le\Prob\{x\le m\}$, $\frac9{10}\le\Prob\{x\le r\}$ and the mean is $\mu>0$, then
 \[
   1-L\bigl(\tfrac9{10}\bigr)\ge1-\frac{m/2+2r/5}{\mu},\qquad
@@ -305,7 +305,7 @@ three points with these statistics.
 \begin{proof}
 Theorem~\ref{th:stacked} at the levels $0\le\frac12$ and $\frac12\le\frac9{10}$, divided by
 $\mu$; the attainment is Theorem~\ref{th:sharp} with $n=2$, through the corresponding levels and
-quantiles,\footnote{Lean: \LX{98}{decileLevel} and \LX{104}{decileQuantile}.} whose stacked sum is $m/2+2r/5$.\footnote{Lean: \LX{109}{sum\_decile}.}
+quantiles,\footnote{\LX{98}{decileLevel} and \LX{104}{decileQuantile}.} whose stacked sum is $m/2+2r/5$.\footnote{\LX{109}{sum\_decile}.}
 \end{proof}
 
 The five rows of the table, with the reported decimals written as fractions, give the following
@@ -329,7 +329,7 @@ Emissions, U.S. (g CO$_2$e) & $0.15$ & $1.5$ & $1.5$ & $55\,\%$ & $11/20$ \\
 \end{tabular}
 \end{center}
 
-\noindent The rows are proved in Lean.\footnote{Lean:
+\noindent The rows are proved in Lean.\footnote{
 \LX{164}{energy\_topDecile\_share\_ge} and \LX{183}{energy\_topDecile\_sharp};
 \LX{195}{directWater\_topDecile\_share\_ge} and \LX{205}{directWater\_topDecile\_sharp};
 \LX{217}{indirectWater\_topDecile\_share\_ge} and \LX{227}{indirectWater\_topDecile\_sharp};
@@ -349,7 +349,7 @@ energy, $56.3\,\%$ of the onsite water, $51.8\,\%$ of the indirect water ($60.0\
 hydropower) and $51.8\,\%$ of the emissions, and the top half at least $94\,\%$ of the energy.
 
 \begin{example}
-\footnote{Lean: \LX{174}{energy\_topHalf\_share\_ge}.}%
+\footnote{\LX{174}{energy\_topHalf\_share\_ge}.}%
 For energy, the bottom half of queries uses at most $0.165/2.9\approx5.7\,\%$ of the total, so the
 top half uses at least $94\,\%$. The bottom $90\,\%$ uses at most
 $(0.165+0.4\cdot2.7)/2.9=1.245/2.9\approx42.9\,\%$, and the top tenth at least $57\,\%$. In the
@@ -385,21 +385,21 @@ the inequality $p\le\Prob\{x\le q\}$. They say nothing about which queries form 
 \section{The Gini coefficient}\label{sec:gini}
 
 The Gini coefficient is one minus twice the area under the Lorenz curve,
-$G=1-2\int_0^1L(p)\,dp$.\footnote{Lean: \GN{54}{gini}.} Two conventions are fixed by the definition. At zero mean
+$G=1-2\int_0^1L(p)\,dp$.\footnote{\GN{54}{gini}.} Two conventions are fixed by the definition. At zero mean
 the Lorenz curve is identically zero and $G=1$, the all-zero distribution included; the usual
 reading as relative inequality assumes a nonnegative quantity with positive mean.
 
 The bottom mass on $[0,1]$ is a sum of one ramp per outcome: outcome $a$ enters linearly between
 the mass strictly below $f(a)$ and the mass weakly below it, and outcomes tied at a value share in
-proportion to their weights\footnote{Lean: \GN{74}{bottomMass\_eq\_sum\_ramp}.}. If the value $f(a)$ has total
+proportion to their weights\footnote{\GN{74}{bottomMass\_eq\_sum\_ramp}.}. If the value $f(a)$ has total
 mass zero, the two endpoints coincide and the ramp contributes nothing. No sorting of the
-outcomes is needed, and each ramp integrates in closed form\footnote{Lean: \GN{176}{integral\_bottomMass}.}:
+outcomes is needed, and each ramp integrates in closed form\footnote{\GN{176}{integral\_bottomMass}.}:
 \[
   \int_0^1B(p)\,dp=\sum_a d_a\,f(a)\Bigl(1-\tfrac12\bigl(\Prob\{f<f(a)\}+\Prob\{f\le f(a)\}\bigr)\Bigr).
 \]
 
 \begin{theorem}\label{th:gini}\approvedpr{873}
-\footnote{Lean: \GN{210}{gini\_eq\_sum\_abs}.}%
+\footnote{\GN{210}{gini\_eq\_sum\_abs}.}%
 If the mean $\mu$ is nonzero,
 \[
   G=\frac{1}{2\mu}\sum_a\sum_b d_a d_b\,\bigl|f(a)-f(b)\bigr|.
@@ -414,7 +414,7 @@ $f(a)<f(b)$, $f(a)=f(b)$, $f(a)>f(b)$, and $G=1-2\int_0^1B/\mu$.
 \end{proof}
 
 Nonnegativity of $f$ is not needed. For the distribution with mass $3/4$ at $0$ and $1/4$ at $4$,
-the mean is $1$ and $G=2\cdot\frac34\cdot\frac14\cdot4/2=3/4$.\footnote{Lean: \GX{318}{unequalCutoff\_gini}.}
+the mean is $1$ and $G=2\cdot\frac34\cdot\frac14\cdot4/2=3/4$.\footnote{\GX{318}{unequalCutoff\_gini}.}
 
 \section{Further work}
 
