@@ -24,7 +24,7 @@
 \newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{\let\_\brkus#1}}}
 \newcommand{\thmpen}{penHua}
 \newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
-\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by B. Cowgill}}}}
 \newcommand{\review}{https://github.com/matheconlib/matheconlib/issues/399\#issuecomment-7347209901}
 \newcommand{\incrementreview}{https://github.com/matheconlib/matheconlib/pull/406\#issuecomment-7362128658}
 % Lean sources: fixed commits of the branches of pull requests #406 (taxation) and #412
@@ -90,7 +90,7 @@ and dividends, with one-sided first-order conditions at the kinks (\#889).
 
 \section{Status and conventions}
 
-The Lean code of the first sections is in pull request \#406, approved by Bo Cowgill on
+The Lean code of the first sections is in pull request \#406, approved by B. Cowgill on
 14 December 2026 and awaiting merge, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/taxation}{\texttt{mycaule/taxation}}, cited at
 commit \href{https://github.com/mycaule/matheconlib/commit/15d9d939931686eadc7b92fb7fed70e445562a69}{\texttt{15d9d93}}, and
@@ -98,12 +98,12 @@ Section~\ref{sec:redistribution} in pull request \#412, stacked on it, on the br
 \href{https://github.com/mycaule/matheconlib/tree/redistribution}{\texttt{mycaule/redistribution}},
 cited at commit \href{https://github.com/mycaule/matheconlib/commit/e258f82d6253130c031fb4d3e95582db939b220f}{\texttt{e258f82}}.
 Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887 and \#889, each
-stacked on \#406; \#888 was approved by Bo Cowgill on 21 December 2026, the other two are in review. They are cited at commits
+stacked on \#406; \#888 was approved by B. Cowgill on 21 December 2026, the other two are in review. They are cited at commits
 \href{https://github.com/mycaule/matheconlib/commit/2543cf6124f8ed043956660f34fa78cd27cc8a9c}{\texttt{2543cf6}},
 \href{https://github.com/mycaule/matheconlib/commit/980e74c73eb90e63db2e9e47d062710b392e2505}{\texttt{980e74c}} and
 \href{https://github.com/mycaule/matheconlib/commit/3eac6d270a48d895748a9dba33c9a15cd159811e}{\texttt{3eac6d2}}. Statements
-still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the
-statements. Statements whose content Bo Cowgill specified in his design review of issue \#399 are
+still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for M. Hua, and so are the
+statements. Statements whose content B. Cowgill specified in his design review of issue \#399 are
 in \textcolor{penCowgill}{purple}, with a link to the review in the margin.
 
 The design follows that review. Theorems take an arbitrary tax function $T:\R\to\R$; economic
@@ -509,7 +509,7 @@ distribution exactly when its average rate is nondecreasing.
 \end{itemize}
 
 \section*{Acknowledgements}
-The design of this work owes most to Bo Cowgill, whose review of issue \#399 fixed the
+The design of this work owes most to B. Cowgill, whose review of issue \#399 fixed the
 representation (tax functions, with bracket schedules as a constructor), the weaker hypothesis of
 the upper splitting bound, the division-free form of the no-trap condition, the worked example,
 the exact increment within a bracket, the redistribution follow-up of issue \#401, the one-sided

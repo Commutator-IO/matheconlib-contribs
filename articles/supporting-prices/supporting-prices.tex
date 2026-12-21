@@ -27,8 +27,8 @@
 % A statement whose content a reviewer specified is in the reviewer's pen, with a margin link
 % to the comment; its Lean links keep the code author's colour.
 \newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
-\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
-\newcommand{\reviewedmark}{\marginpar{\raggedright\footnotesize\href{https://github.com/matheconlib/matheconlib/pull/382\#pullrequestreview-6135560651}{\textcolor{penChen}{Formal review: Ruiz Chen}}}}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by B. Cowgill}}}}
+\newcommand{\reviewedmark}{\marginpar{\raggedright\footnotesize\href{https://github.com/matheconlib/matheconlib/pull/382\#pullrequestreview-6135560651}{\textcolor{penChen}{Formal review: R. Chen}}}}
 \newcommand{\byAguiar}[1]{\textcolor{penAguiar}{\texttt{#1}}}
 \newcommand{\mainurl}{https://github.com/matheconlib/matheconlib/blob/08f2cc293912f31c2225812afe73a3b911433927}
 \newcommand{\capurl}{\mainurl}
@@ -46,7 +46,7 @@
 \newcommand{\jcurl}{\mainurl}
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
-% Common supporting prices: fixed commit of the branch of pull request #373 (Victor H. Aguiar).
+% Common supporting prices: fixed commit of the branch of pull request #373 (V.\,H. Aguiar).
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/c3abddfceb6e195e9ce8209de3d2800de2081148}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
@@ -91,7 +91,7 @@ This note explains the mathematics formalized in Lean~4 \cite{lean4} in the libr
 its scalar specialization (\#359) with its converse under concave benefits (\#392), a linear cap on the aggregate with a cap price and
 complementary slackness (\#382), its extension to finitely many caps (\#388), the competitive permit market of Montgomery (\#383), Weitzman's comparison of prices and
 quantities (\#398), and
-Victor H. Aguiar's characterization of when a common supporting price exists (\#373). The
+V.\,H. Aguiar's characterization of when a common supporting price exists (\#373). The
 economics is classical
 \cite{pigou,montgomery,baumol-oates}. The formalization states it with minimal, explicit
 hypotheses: the benefits need not be concave, the candidate's feasibility is part of the
@@ -114,15 +114,15 @@ merged, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
 at commit \href{https://github.com/mycaule/matheconlib/commit/c1536f6ea206c717c51e49c92463f8bae8906ac0}{\texttt{c1536f6}}.
 Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
-results of Section~\ref{sec:existence} are Victor H. Aguiar's, in pull request \#373, approved by Bo Cowgill on 21 December 2026 and not yet merged, at
+results of Section~\ref{sec:existence} are V.\,H. Aguiar's, in pull request \#373, approved by B. Cowgill on 21 December 2026 and not yet merged, at
 commit \href{https://github.com/matheconlib/matheconlib/commit/c3abddfceb6e195e9ce8209de3d2800de2081148}{\texttt{c3abddf}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
-Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for Michel Hua,
-\textcolor{penAguiar}{green} for Victor H. Aguiar; the statements are written in the same
-colours. Statements and examples whose content Bo Cowgill specified in his reviews are in
+Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for M. Hua,
+\textcolor{penAguiar}{green} for V.\,H. Aguiar; the statements are written in the same
+colours. Statements and examples whose content B. Cowgill specified in his reviews are in
 \textcolor{penCowgill}{purple}, with a link in the margin to the review comment. A \textcolor{penChen}{red} margin note marks
-the statements of pull request \#382, which Ruiz Chen approved in his formal review.
+the statements of pull request \#382, which R. Chen approved in his formal review.
 Each Lean name below links to its declaration.
 \end{sloppypar}
 
@@ -751,7 +751,7 @@ independent of output would not change the comparison.
 \renewcommand{\thmpen}{penAguiar}
 
 The theorems above take a price as given and conclude optimality. Whether a supporting price
-exists at all is a different question. Victor H. Aguiar answered it in pull request \#373, with a
+exists at all is a different question. V.\,H. Aguiar answered it in pull request \#373, with a
 separate firm interface and the requirement that Pigou's rule be recovered as a specialization.
 This section describes his statements at commit \texttt{c3abddf}, refreshed on 21 December 2026; the Lean code is his.
 
@@ -872,13 +872,13 @@ only for linear--quadratic primitives; a version for general $B$ and $C$, throug
 second-order expansions, would need a statement of the approximation.
 
 \section*{Acknowledgements}
-The design of this work owes most to Bo Cowgill, whose reviews on issue \#356 and pull requests
+The design of this work owes most to B. Cowgill, whose reviews on issue \#356 and pull requests
 \#359 and \#382 shaped the statements: explicit feasibility of the candidate, a charge fixed across
 deviations, the general supporting-price theorem with Pigou as a specialization, the single linear
-cap with its support domain made explicit, and the examples. Victor H. Aguiar extended the work on
-the firm side in \#373; Section~\ref{sec:existence} describes his results. Ruiz Chen holds the formal review of the library. The author also thanks Bo Cowgill for
-his reviews of pull requests \#373, \#383, \#388, \#392 and \#398, Victor H. Aguiar for his comment
-on pull request \#359, Ruiz Chen for his formal review of pull request \#382, and Scott Duke
+cap with its support domain made explicit, and the examples. V.\,H. Aguiar extended the work on
+the firm side in \#373; Section~\ref{sec:existence} describes his results. R. Chen holds the formal review of the library. The author also thanks B. Cowgill for
+his reviews of pull requests \#373, \#383, \#388, \#392 and \#398, V.\,H. Aguiar for his comment
+on pull request \#359, R. Chen for his formal review of pull request \#382, and Scott Duke
 Kominers for his comments on pull request \#392. The Lean code and this
 note were written with the help of a language model (Claude, Anthropic); the author has read and
 checked them. These thanks do not commit the people named to the content; remaining errors are the author's.

@@ -25,7 +25,7 @@
 \newcommand{\byHua}[1]{\textcolor{penHua}{\texttt{\let\_\brkus#1}}}
 \newcommand{\thmpen}{penHua}
 \newenvironment{suggested}[1]{\renewcommand{\thmpen}{penCowgill}\def\sugurl{#1}}{}
-\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by Bo Cowgill}}}}
+\newcommand{\suggestedmark}{\marginpar{\raggedright\footnotesize\href{\sugurl}{\textcolor{penCowgill}{Suggested by B. Cowgill}}}}
 \newcommand{\review}{https://github.com/matheconlib/matheconlib/issues/588\#issuecomment-7641659449}
 % Lean sources: merged in pull request #595, cited at a fixed commit of matheconlib's main branch.
 \newcommand{\lzurl}{https://github.com/matheconlib/matheconlib/blob/70f8df4ef8ab9c07010a126df501bd98e11137c7}
@@ -88,13 +88,13 @@ the worked example in
 Lean names live in the namespace
 \texttt{MathEconLib.Probability.FinDist}, those of the example in
 \texttt{MathEconLib.Probability.LorenzExamples}; each links to its declaration. Lean links are
-coloured by author, \textcolor{penHua}{blue} for Michel Hua, and so are the statements. The
-statement whose content Bo Cowgill specified in his comment on issue \#588 is in
+coloured by author, \textcolor{penHua}{blue} for M. Hua, and so are the statements. The
+statement whose content B. Cowgill specified in his comment on issue \#588 is in
 \textcolor{penCowgill}{purple}, with a link to the comment in the margin.
 
 That comment also settled the design: the bottom mass is defined by fractional weights inside
 matheconlib's finite distributions, in a file next to their events and expectations, and the Gini
-coefficient is left for a follow-up. That follow-up is pull request \#873, approved by Bo Cowgill
+coefficient is left for a follow-up. That follow-up is pull request \#873, approved by B. Cowgill
 on 19 December 2026 and awaiting merge, cited at commit
 \href{https://github.com/mycaule/matheconlib/commit/c28ea26a9b9a449946a2238ce9502cbb35a0c757}{\texttt{c28ea26}}
 of the branch \texttt{mycaule/gini} (Section~\ref{sec:gini}).
@@ -420,7 +420,7 @@ the mean is $1$ and $G=2\cdot\frac34\cdot\frac14\cdot4/2=3/4$.\footnote{\GX{318}
 
 \begin{itemize}
 \item \emph{Scaling.} A proportional tax at a rate $0\le\tau<1$ multiplies net incomes by
-$1-\tau$ and leaves the Gini coefficient unchanged; Bo Cowgill's draft pull request \#885 proves
+$1-\tau$ and leaves the Gini coefficient unchanged; B. Cowgill's draft pull request \#885 proves
 the invariance under positive scaling.
 \item \emph{The Lorenz order} and the theorem of Jakobsson and Fellman relating it to progressive
 taxes, which the progressive-tax note of this series lists as later work.
@@ -429,7 +429,7 @@ definition \cite{gastwirth}.
 \end{itemize}
 
 \section*{Acknowledgements}
-Bo Cowgill's comment on issue \#588 fixed the definition by fractional weights, the placement next
+B. Cowgill's comment on issue \#588 fixed the definition by fractional weights, the placement next
 to the finite distributions, the inclusion of the top-share bound for a positive mean, the
 hypothesis $0\le p_1$ of the stacked bound, and left the Gini coefficient for later; in the review
 of pull request \#595 he corrected the two-sided reading of the extremal distribution, and his review
