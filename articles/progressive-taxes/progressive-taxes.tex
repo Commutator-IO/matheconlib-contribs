@@ -6,6 +6,9 @@
 \usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
 \usepackage{xcolor}
 \usepackage{etoolbox}
+\usepackage[para]{footmisc}
+% Lean references sit in run-in footnotes.
+\setlength{\skip\footins}{6pt plus 2pt minus 2pt}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 \usepackage{tikz}
@@ -110,12 +113,11 @@ constructing such a function, and its results are derived from the shared ones.
 
 \section{Net income and the average rate}
 
-The net income of $x$ is $x-T(x)$ (\SC{46}{netIncome}), and the average rate is $T(x)/x$
-(\SC{49}{averageRate}). Lean divides by zero to zero, so the average rate at zero income is $0$
-(\SC{64}{averageRate\_zero}); every economic statement about it takes positive incomes.
+The net income of $x$ is $x-T(x)$,\footnote{Lean: \SC{46}{netIncome}.} and the average rate is $T(x)/x$.\footnote{Lean: \SC{49}{averageRate}.} Lean divides by zero to zero, so the average rate at zero income is $0$;\footnote{Lean: \SC{64}{averageRate\_zero}.} every economic statement about it takes positive incomes.
 
 \begin{suggested}{\review}
-\begin{proposition}[No tax trap, \SC{53}{netIncome\_lt\_netIncome\_iff}, \SC{59}{strictMonoOn\_netIncome}]\approvedpr{406}\suggestedmark
+\begin{proposition}[No tax trap\footnotemark]\approvedpr{406}\suggestedmark
+\footnotetext{Lean: \SC{53}{netIncome\_lt\_netIncome\_iff}, \SC{59}{strictMonoOn\_netIncome}.}
 Net income is larger at $y$ than at $x$ exactly when $T(y)-T(x)<y-x$. In particular, if tax
 rises by less than income between any two points of a set, net income is strictly increasing on
 that set.
@@ -125,7 +127,8 @@ that set.
 The condition is the division-free form of ``every marginal rate is below one''; it makes no
 assumption of differentiability.
 
-\begin{theorem}[\SC{71}{monotoneOn\_averageRate}, \SC{79}{averageRate\_le\_div\_sub}]\label{th:avg}\approvedpr{406}
+\begin{theorem}\label{th:avg}\approvedpr{406}
+\footnote{Lean: \SC{71}{monotoneOn\_averageRate}, \SC{79}{averageRate\_le\_div\_sub}.}%
 Let $T$ be convex on $[0,\infty)$ with $T(0)=0$. Then the average rate is nondecreasing on
 $(0,\infty)$, and for $0<x<y$,
 \[
@@ -134,8 +137,7 @@ $(0,\infty)$, and for $0<x<y$,
 \end{theorem}
 
 \begin{proof}
-Since $T(0)=0$, the average rate at $x$ is the slope of $T$ between $0$ and $x$
-(\SC{67}{averageRate\_eq\_slope}). The slopes of a convex function from a fixed point increase
+Since $T(0)=0$, the average rate at $x$ is the slope of $T$ between $0$ and $x$.\footnote{Lean: \SC{67}{averageRate\_eq\_slope}.} The slopes of a convex function from a fixed point increase
 with the other point, which gives monotonicity. For the inequality, the slope over $[0,x]$ is at
 most the slope over the adjacent interval $[x,y]$.
 \end{proof}
@@ -150,7 +152,8 @@ the joint income split equally, $2T\bigl((a+b)/2\bigr)$, as in the French \emph{
 conjugal}. For a progressive tax the three are ordered.
 
 \begin{suggested}{\review}
-\begin{theorem}[\SC{86}{sum\_tax\_le\_tax\_sum}, \SC{103}{tax\_add\_tax\_le}]\label{th:upper}\approvedpr{406}\suggestedmark
+\begin{theorem}\label{th:upper}\approvedpr{406}\suggestedmark
+\footnote{Lean: \SC{86}{sum\_tax\_le\_tax\_sum}, \SC{103}{tax\_add\_tax\_le}.}%
 Suppose the average rate of $T$ is nondecreasing on $(0,\infty)$ and $T(0)=0$. For nonnegative
 shares $x_1,\dots,x_n$,
 \[
@@ -167,11 +170,11 @@ $X$: $T(x_i)\le x_i\,T(X)/X$. Summing, $\sum_iT(x_i)\le X\cdot T(X)/X=T(X)$.
 
 The hypothesis is weaker than convexity: $T(x)=x\min(x,1)/4$ has the nondecreasing average rate
 $\min(x,1)/4$, but its slope drops from $1/2$ to $1/4$ at $x=1$, so it is not convex; a regression
-test applies the theorem to it (\TS{72}{test}). For a convex
-tax with $T(0)=0$, Theorem~\ref{th:avg} supplies the hypothesis
-(\SC{109}{sum\_tax\_le\_tax\_sum\_of\_convexOn}).
+test applies the theorem to it\footnote{Lean: \TS{72}{test}.}. For a convex
+tax with $T(0)=0$, Theorem~\ref{th:avg} supplies the hypothesis\footnote{Lean: \SC{109}{sum\_tax\_le\_tax\_sum\_of\_convexOn}.}.
 
-\begin{theorem}[Equal sharing, \SC{116}{card\_mul\_tax\_div\_card\_le\_sum}, \SC{130}{two\_mul\_tax\_half\_le}]\label{th:lower}\approvedpr{406}
+\begin{theorem}[Equal sharing\footnotemark]\label{th:lower}\approvedpr{406}
+\footnotetext{Lean: \SC{116}{card\_mul\_tax\_div\_card\_le\_sum}, \SC{130}{two\_mul\_tax\_half\_le}.}
 Let $T$ be convex on $[0,\infty)$ and $n\ge1$. For nonnegative shares $x_1,\dots,x_n$,
 \[
   n\,T\Bigl(\frac1n\sum_i x_i\Bigr)\le\sum_i T(x_i).
@@ -183,7 +186,7 @@ Jensen's inequality with the weights $1/n$ gives $T\bigl(\sum_i x_i/n\bigr)\le\s
 \end{proof}
 
 This bound needs no normalization at zero, but a positive number of shares; a regression test
-applies it to $T(x)=1+x$ (\TS{85}{test}). Section~\ref{sec:redistribution} derives it from a
+applies it to $T(x)=1+x$.\footnote{Lean: \TS{85}{test}.} Section~\ref{sec:redistribution} derives it from a
 theorem on doubly stochastic matrices. Both inequalities are
 weak, and both can be equalities: under a flat rate every split pays the same
 (Example~\ref{ex:brackets}).
@@ -191,24 +194,24 @@ weak, and both can be equalities: under a flat rate every split pays the same
 \section{Bracket schedules}
 
 A schedule with thresholds $0<t_0<\dots<t_{k-1}$ and marginal rates $r_0,\dots,r_k$ taxes
-income below $t_0$ at $r_0$, and income above $t_j$ at $r_{j+1}$ (\BR{57}{Brackets}). In
-matheconlib its tax function has the hinge form (\BR{70}{Brackets.tax})
+income below $t_0$ at $r_0$, and income above $t_j$ at $r_{j+1}$.\footnote{Lean: \BR{57}{Brackets}.} In
+matheconlib its tax function has the hinge form\footnote{Lean: \BR{70}{Brackets.tax}.}
 \[
   T(x)=r_0\,x+\sum_{j<k}(r_{j+1}-r_j)\max(x-t_j,0).
 \]
 The structure holds the thresholds and their order; signs and orderings of the rates enter the
 theorems. Equal adjacent rates make a threshold irrelevant, so different data can give the same
-function. The tax vanishes at zero and is continuous (\BR{74}{tax\_zero},
-\BR{79}{continuous\_tax}).
+function. The tax vanishes at zero and is continuous\footnote{Lean: \BR{74}{tax\_zero},
+\BR{79}{continuous\_tax}.}.
 
-\begin{theorem}[\BR{161}{tax\_sub\_tax\_le}, \BR{171}{le\_tax\_sub\_tax}]\label{th:increments}\approvedpr{406}
+\begin{theorem}\label{th:increments}\approvedpr{406}
+\footnote{Lean: \BR{161}{tax\_sub\_tax\_le}, \BR{171}{le\_tax\_sub\_tax}.}%
 If every rate is at most $\rho$, then $T(y)-T(x)\le\rho\,(y-x)$ for $x\le y$. If every rate is at
 least $\rho$, then $\rho\,(y-x)\le T(y)-T(x)$.
 \end{theorem}
 
 \begin{proof}
-Write $d_j=\max(y-t_j,0)-\max(x-t_j,0)$ for the part of the increment above $t_j$
-(\BR{83}{tax\_sub\_tax}). Then $y-x\ge d_0\ge d_1\ge\dots\ge d_{k-1}\ge0$, since the thresholds
+Write $d_j=\max(y-t_j,0)-\max(x-t_j,0)$ for the part of the increment above $t_j$.\footnote{Lean: \BR{83}{tax\_sub\_tax}.} Then $y-x\ge d_0\ge d_1\ge\dots\ge d_{k-1}\ge0$, since the thresholds
 increase, and
 \[
   T(y)-T(x)=r_0(y-x)+\sum_{j<k}(r_{j+1}-r_j)\,d_j
@@ -222,7 +225,8 @@ Lean the summation by parts is an induction on the number of thresholds.
 
 The proof uses no ordering of the rates, so the consequences hold for any schedule.
 
-\begin{corollary}[\BR{184}{tax\_sub\_tax\_lt}, \BR{192}{strictMono\_netIncome}, \BR{195}{monotone\_tax}, \BR{198}{tax\_nonneg}]\approvedpr{406}
+\begin{corollary}\approvedpr{406}
+\footnote{Lean: \BR{184}{tax\_sub\_tax\_lt}, \BR{192}{strictMono\_netIncome}, \BR{195}{monotone\_tax}, \BR{198}{tax\_nonneg}.}%
 If every rate is below $1$, net income is strictly increasing. If every rate is nonnegative, the
 tax is nondecreasing, and nonnegative on $[0,\infty)$.
 \end{corollary}
@@ -236,7 +240,8 @@ nonnegativity.
 Inside one bracket the increment is exact.
 
 \begin{suggested}{\incrementreview}
-\begin{corollary}[\BR{137}{tax\_sub\_tax\_eq\_rate\_mul}]\label{cor:within}\approvedpr{406}\suggestedmark
+\begin{corollary}\label{cor:within}\approvedpr{406}\suggestedmark
+\footnote{Lean: \BR{137}{tax\_sub\_tax\_eq\_rate\_mul}.}%
 Let $x\le y$ lie in bracket $j$: $t_i\le x$ for every threshold below it ($i<j$) and $y\le t_i$
 for every threshold above it ($i\ge j$). Then $T(y)-T(x)=r_j\,(y-x)$.
 \end{corollary}
@@ -247,7 +252,8 @@ For $i<j$ both hinges are active and $d_i=y-x$; for $i\ge j$ both vanish and $d_
 $r_0(y-x)+\sum_{i<j}(r_{i+1}-r_i)(y-x)$ telescopes to $r_j(y-x)$.
 \end{proof}
 
-\begin{theorem}[\BR{202}{convexOn\_tax}]\approvedpr{406}
+\begin{theorem}\approvedpr{406}
+\footnote{Lean: \BR{202}{convexOn\_tax}.}%
 If the rates are nondecreasing, the tax is convex on $[0,\infty)$.
 \end{theorem}
 
@@ -261,18 +267,15 @@ Theorems~\ref{th:avg}, \ref{th:upper} and~\ref{th:lower} then apply to a schedul
 nondecreasing rates.
 
 \begin{suggested}{\review}
-\begin{example}[\BX{33}{threeBrackets}]\label{ex:brackets}\approvedpr{406}\suggestedmark
+\begin{example}\label{ex:brackets}\approvedpr{406}\suggestedmark
+\footnote{Lean: \BX{33}{threeBrackets}.}%
 Take the thresholds $1$ and $3$ and the rates $0$, $1/5$, $2/5$, so that
-$T(x)=\tfrac15\max(x-1,0)+\tfrac15\max(x-3,0)$ (\BX{39}{threeBrackets\_tax}). A couple earning
+$T(x)=\tfrac15\max(x-1,0)+\tfrac15\max(x-3,0)$.\footnote{Lean: \BX{39}{threeBrackets\_tax}.} A couple earning
 $1/2$ and $7/2$ pays $0+3/5$ when taxed separately. Equal sharing, $2$ each, costs $2/5$; taxing
-the joint income $4$ once costs $4/5$. Both splitting inequalities are strict
-(\BX{79}{threeBrackets\_equal\_split\_lt}, \BX{87}{threeBrackets\_split\_lt\_joint}). At the
-threshold $3$ the unit below is taxed $1/5$ and the unit above $2/5$
-(\BX{73}{threeBrackets\_threshold\_increments}); inside the middle bracket the tax rises by
-exactly $1/5$ per unit (\BX{65}{threeBrackets\_tax\_sub\_tax\_middle}). The general theorems apply to the schedule
-(\BX{94}{threeBrackets\_splitting}), and net income is strictly increasing
-(\BX{101}{strictMono\_netIncome\_threeBrackets}). Under the flat rate $1/5$, with no threshold,
-every split pays the same (\BX{115}{flatBrackets\_tax\_add}).
+the joint income $4$ once costs $4/5$. Both splitting inequalities are strict\footnote{Lean: \BX{79}{threeBrackets\_equal\_split\_lt}, \BX{87}{threeBrackets\_split\_lt\_joint}.}. At the
+threshold $3$ the unit below is taxed $1/5$ and the unit above $2/5$;\footnote{Lean: \BX{73}{threeBrackets\_threshold\_increments}.} inside the middle bracket the tax rises by
+exactly $1/5$ per unit\footnote{Lean: \BX{65}{threeBrackets\_tax\_sub\_tax\_middle}.}. The general theorems apply to the schedule\footnote{Lean: \BX{94}{threeBrackets\_splitting}.}, and net income is strictly increasing\footnote{Lean: \BX{101}{strictMono\_netIncome\_threeBrackets}.}. Under the flat rate $1/5$, with no threshold,
+every split pays the same\footnote{Lean: \BX{115}{flatBrackets\_tax\_add}.}.
 \end{example}
 \end{suggested}
 
@@ -307,7 +310,8 @@ column sums to $1$; Mathlib has them \cite{mathlib}. The redistributed incomes a
 $(Ax)_i=\sum_jA_{ij}x_j$.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/issues/401}
-\begin{theorem}[Redistribution, \DS{49}{ConvexOn.sum\_map\_mulVec\_le}, \DS{42}{mulVec\_apply\_mem\_of\_mem\_doublyStochastic}]\label{th:redistribution}\inreview{412}\suggestedmark
+\begin{theorem}[Redistribution\footnotemark]\label{th:redistribution}\inreview{412}\suggestedmark
+\footnotetext{Lean: \DS{49}{ConvexOn.sum\_map\_mulVec\_le}, \DS{42}{mulVec\_apply\_mem\_of\_mem\_doublyStochastic}.}
 Let $S\subseteq\R$ be convex, $T$ convex on $S$, $A$ doubly stochastic of size $n$, and
 $x_1,\dots,x_n\in S$. Then every $(Ax)_i$ lies in $S$ and
 \[
@@ -326,7 +330,8 @@ In Lean the theorem is stated over any linearly ordered field, with no tax vocab
 whose path mirrors Mathlib's. The theorem needs neither $T(0)=0$ nor any sign assumption, and the
 convex set $S$ can be $[0,\infty)$ for a tax.
 
-\begin{corollary}[\DS{60}{uniform\_mem\_doublyStochastic}, \DS{66}{ConvexOn.card\_mul\_map\_sum\_div\_card\_le}]\inreview{412}
+\begin{corollary}\inreview{412}
+\footnote{Lean: \DS{60}{uniform\_mem\_doublyStochastic}, \DS{66}{ConvexOn.card\_mul\_map\_sum\_div\_card\_le}.}%
 The matrix with all entries $1/n$ is doubly stochastic, and for $T$ convex on $S$,
 $n\,T\bigl(\frac1n\sum_ix_i\bigr)\le\sum_iT(x_i)$.
 \end{corollary}
@@ -336,14 +341,15 @@ request \#412 now derives this way, on the subtype of the finset of shares, keep
 The upper bound of Theorem~\ref{th:upper} keeps its weaker hypothesis and is not routed through
 the matrices.
 
-\begin{example}[\RX{37}{threeBrackets\_uniform}, \RX{45}{sum\_map\_permMatrix\_mulVec}, \RX{74}{threeBrackets\_mixing\_lt}]\inreview{412}
+\begin{example}\inreview{412}
+\footnote{Lean: \RX{37}{threeBrackets\_uniform}, \RX{45}{sum\_map\_permMatrix\_mulVec}, \RX{74}{threeBrackets\_mixing\_lt}.}%
 For the schedule of Example~\ref{ex:brackets}, the uniform matrix gives equal sharing. A
 permutation matrix only relabels the incomes and leaves any total unchanged. The mixing
 \[
-  M=\begin{pmatrix}3/4&1/4\\1/4&3/4\end{pmatrix}
+  M=\begin{pmatrix}3/4&1/4\\1/4&3/4\end{pmatrix},
 \]
-(\RX{51}{mixing}), where each taxpayer keeps three quarters of their income and passes a quarter
-to the other, is doubly stochastic and sends the incomes $0,4$ to $1,3$ (\RX{60}{mixing\_mulVec}).
+where each taxpayer keeps three quarters of their income and passes a quarter
+to the other, is doubly stochastic and sends the incomes $0,4$ to $1,3$.\footnote{Lean: \RX{51}{mixing}; \RX{60}{mixing\_mulVec}.}
 The total tax falls from $4/5$ to $T(1)+T(3)=0+2/5$, the total under equal sharing at $2,2$.
 \end{example}
 
@@ -357,7 +363,8 @@ bracket's rate. At a threshold the schedule can have a kink, and the design revi
 one-sided derivatives rather than choose one.
 
 \begin{suggested}{\review}
-\begin{theorem}[\TRT{198}{hasDerivAt\_tax}, \TRT{218}{hasDerivWithinAt\_tax\_Iic}, \TRT{235}{hasDerivWithinAt\_tax\_Ici}]\label{th:thresholds}\approvedpr{888}\suggestedmark
+\begin{theorem}\label{th:thresholds}\approvedpr{888}\suggestedmark
+\footnote{Lean: \TRT{198}{hasDerivAt\_tax}, \TRT{218}{hasDerivWithinAt\_tax\_Iic}, \TRT{235}{hasDerivWithinAt\_tax\_Ici}.}%
 At an income strictly inside bracket $j$ the tax is differentiable with derivative $r_j$. At the
 threshold $t_j$ its derivative from the left, within $(-\infty,t_j]$, is $r_j$, and its
 derivative from the right, within $[t_j,\infty)$, is $r_{j+1}$.
@@ -372,12 +379,10 @@ that set.
 \end{proof}
 
 No sign or order of the rates is assumed. When two adjacent rates are equal the threshold is
-irrelevant and the two one-sided derivatives give an ordinary one
-(\TRT{252}{hasDerivAt\_tax\_threshold}): with the rate $1/5$ on both sides of a single threshold
-$3$, the tax has derivative $1/5$ there (\TRX{116}{equalRateBrackets\_hasDerivAt\_three}). For the schedule of Example~\ref{ex:brackets} the derivative
-at income $2$ is $1/5$, and at the threshold $3$ the left rate is $1/5$ and the right rate $2/5$
-(\TRX{84}{threeBrackets\_hasDerivAt\_two}, \TRX{92}{threeBrackets\_hasDerivWithinAt\_Iic\_three},
-\TRX{101}{threeBrackets\_hasDerivWithinAt\_Ici\_three}).
+irrelevant and the two one-sided derivatives give an ordinary one\footnote{Lean: \TRT{252}{hasDerivAt\_tax\_threshold}.}: with the rate $1/5$ on both sides of a single threshold
+$3$, the tax has derivative $1/5$ there\footnote{Lean: \TRX{116}{equalRateBrackets\_hasDerivAt\_three}.}. For the schedule of Example~\ref{ex:brackets} the derivative
+at income $2$ is $1/5$, and at the threshold $3$ the left rate is $1/5$ and the right rate $2/5$.\footnote{Lean: \TRX{84}{threeBrackets\_hasDerivAt\_two}, \TRX{92}{threeBrackets\_hasDerivWithinAt\_Iic\_three},
+\TRX{101}{threeBrackets\_hasDerivWithinAt\_Ici\_three}.}
 
 \section{A schedule or a flat rate}\label{sec:flat}
 
@@ -385,12 +390,13 @@ A taxpayer with other income $w\ge0$ receives an extra income $d\ge0$, which can
 through the schedule, on a base $a\,d$ with $a\ge0$, or at a flat rate $\tau$. The extra tax cost
 of the schedule relative to the flat option is
 \[
-  D(d)=T(w+a\,d)-T(w)-\tau d
+  D(d)=T(w+a\,d)-T(w)-\tau d;
 \]
-(\FO{48}{scheduleExtraCost}); positive values favour the flat option, and $D(0)=0$.
+positive values favour the flat option, and $D(0)=0$.\footnote{Lean: \FO{48}{scheduleExtraCost}.}
 
 \begin{suggested}{\review}
-\begin{theorem}[\FO{58}{convexOn\_scheduleExtraCost}, \FO{72}{convex\_scheduleExtraCost\_nonpos}, \FO{84}{scheduleExtraCost\_nonpos\_of\_le}, \FO{96}{scheduleExtraCost\_pos\_of\_le}]\label{th:flat}\inreview{887}\suggestedmark
+\begin{theorem}\label{th:flat}\inreview{887}\suggestedmark
+\footnote{Lean: \FO{58}{convexOn\_scheduleExtraCost}, \FO{72}{convex\_scheduleExtraCost\_nonpos}, \FO{84}{scheduleExtraCost\_nonpos\_of\_le}, \FO{96}{scheduleExtraCost\_pos\_of\_le}.}%
 Let $T$ be convex on $[0,\infty)$. Then $D$ is convex on $[0,\infty)$, and the set
 $\{d\ge0 : D(d)\le0\}$ where the schedule is weakly preferred is convex and contains $0$: it is an
 initial interval, possibly unbounded. If $0\le d_1\le d_2$, then $D(d_2)\le0$ implies $D(d_1)\le0$,
@@ -407,36 +413,35 @@ $D(d_1)\le\max(D(0),D(d_2))\le0$.
 
 The theorem does not promise a single switching point, and the review asked for exactly this
 caution. With no tax and $\tau=1/2$, $D(d)=-d/2$: the schedule is preferred everywhere and no
-threshold $c$ satisfies $D(d)\le0\iff d\le c$ (\FX{43}{zeroTax\_scheduleExtraCost},
-\FX{54}{zeroTax\_not\_exists\_switch}). With $T(x)=\tau x$ and $a=1$, $D=0$: every $d$ is a tie
-(\FX{61}{linearTax\_scheduleExtraCost}). The hypothesis $a\le1$ of the issue is not needed.
+threshold $c$ satisfies $D(d)\le0\iff d\le c$.\footnote{Lean: \FX{43}{zeroTax\_scheduleExtraCost},
+\FX{54}{zeroTax\_not\_exists\_switch}.} With $T(x)=\tau x$ and $a=1$, $D=0$: every $d$ is a tie\footnote{Lean: \FX{61}{linearTax\_scheduleExtraCost}.}. The hypothesis $a\le1$ of the issue is not needed.
 
-\begin{example}[\FX{67}{threeBrackets\_scheduleExtraCost\_nonpos\_iff}, \FX{72}{threeBrackets\_preference\_set}, \FX{89}{threeBrackets\_flat\_preferred}]\inreview{887}
+\begin{example}\inreview{887}
+\footnote{Lean: \FX{67}{threeBrackets\_scheduleExtraCost\_nonpos\_iff}, \FX{72}{threeBrackets\_preference\_set}, \FX{89}{threeBrackets\_flat\_preferred}.}%
 For the schedule of Example~\ref{ex:brackets} with $w=1$, $a=1$ and $\tau=3/10$,
 $D(d)=-d/10$ for $d\le2$ and $D(d)=d/10-2/5$ beyond. The schedule is weakly preferred exactly on
-$[0,4]$, with a tie at $4$ (\FX{79}{threeBrackets\_scheduleExtraCost\_four}); $D(5)=1/10$, and
+$[0,4]$, with a tie at $4$;\footnote{Lean: \FX{79}{threeBrackets\_scheduleExtraCost\_four}.} $D(5)=1/10$, and
 Theorem~\ref{th:flat} then gives the flat rate strictly for every $d\ge5$.
 \end{example}
 
 \section{Wages or distributed profit}\label{sec:wages}
 
 An owner-manager has a profit $\pi\ge0$ before pay. A wage $w$ costs the firm $Aw$, with $A=1+c$
-for a payroll rate $c$, and leaves the profit $y=\pi-Aw$
-(\WD{82}{remainingProfit}). The wage is taxed by a personal schedule $T$, the remaining profit by a
+for a payroll rate $c$, and leaves the profit $y=\pi-Aw$.\footnote{Lean: \WD{82}{remainingProfit}.} The wage is taxed by a personal schedule $T$, the remaining profit by a
 corporate schedule $C$, and what is distributed at a flat dividend rate $\delta$, so the owner's
 net income is
 \[
-  N(w)=\bigl(w-T(w)\bigr)+(1-\delta)\bigl(y-C(y)\bigr)
+  N(w)=\bigl(w-T(w)\bigr)+(1-\delta)\bigl(y-C(y)\bigr),
 \]
-(\WD{90}{ownerNetIncome}), on the funded wages $\{w\ge0 : y\ge0\}=[0,\pi/A]$ when $A>0$
-(\WD{86}{fundedWages}, \WD{132}{fundedWages\_eq\_Icc}). The chosen wages are the funded wages
+on the funded wages $\{w\ge0 : y\ge0\}=[0,\pi/A]$ when $A>0$.\footnote{Lean: \WD{90}{ownerNetIncome}; \WD{86}{fundedWages}, \WD{132}{fundedWages\_eq\_Icc}.} The chosen wages are the funded wages
 that maximize $N$, recorded with matheconlib's choice functions, which keep feasibility as well
-as maximization (\WD{94}{ownerChoice}, \WD{103}{mem\_ownerChoice\_iff}). The model is an
+as maximization\footnote{Lean: \WD{94}{ownerChoice}, \WD{103}{mem\_ownerChoice\_iff}.}. The model is an
 adaptation of the tax-factor comparison of Miller \cite[§III]{miller}, who compares debt and
 equity under corporate and personal taxes; the payroll wedge is our addition, and his financing
 and equilibrium results are not formalized.
 
-\begin{proposition}[\WD{155}{concaveOn\_ownerNetIncome}, \WD{170}{mem\_ownerChoice\_of\_isLocalMaxOn}, \WD{185}{ownerChoice\_nonempty}]\inreview{889}
+\begin{proposition}\inreview{889}
+\footnote{Lean: \WD{155}{concaveOn\_ownerNetIncome}, \WD{170}{mem\_ownerChoice\_of\_isLocalMaxOn}, \WD{185}{ownerChoice\_nonempty}.}%
 If $T$ and $C$ are convex on $[0,\infty)$ and $\delta\le1$, $N$ is concave on the funded wages,
 and a local maximum there is a chosen wage. If $T$ and $C$ are continuous on $[0,\infty)$, $A>0$
 and $\pi\ge0$, a chosen wage exists.
@@ -446,15 +451,15 @@ Concavity follows because $y$ is affine in $w$ and both net incomes are concave;
 local to global, and existence on the compact interval, are Mathlib's.
 
 \begin{suggested}{\review}
-\begin{theorem}[One-sided conditions, \WD{238}{marginal\_left\_of\_mem\_ownerChoice},\\ \WD{253}{marginal\_right\_of\_mem\_ownerChoice}]\label{th:wages}\inreview{889}\suggestedmark
+\begin{theorem}[One-sided conditions\footnotemark]\label{th:wages}\inreview{889}\suggestedmark
+\footnotetext{Lean: \WD{238}{marginal\_left\_of\_mem\_ownerChoice}, \WD{253}{marginal\_right\_of\_mem\_ownerChoice}.}
 Let $w$ be a chosen wage with $A\ge0$, $y=\pi-Aw$, and one-sided derivatives $T'_\pm(w)$ and
 $C'_\pm(y)$. Then
 \[
   w>0\implies 1-T'_-(w)\ge A(1-\delta)\bigl(1-C'_+(y)\bigr),\qquad
   y>0\implies 1-T'_+(w)\le A(1-\delta)\bigl(1-C'_-(y)\bigr).
 \]
-At an interior wage where both taxes are differentiable, $1-T'(w)=A(1-\delta)\bigl(1-C'(y)\bigr)$
-(\WD{269}{marginal\_eq\_of\_mem\_ownerChoice}).
+At an interior wage where both taxes are differentiable, $1-T'(w)=A(1-\delta)\bigl(1-C'(y)\bigr)$.\footnote{Lean: \WD{269}{marginal\_eq\_of\_mem\_ownerChoice}.}
 \end{theorem}
 \end{suggested}
 
@@ -462,35 +467,34 @@ At an interior wage where both taxes are differentiable, $1-T'(w)=A(1-\delta)\bi
 At a maximum, the derivative of $N$ from the left is nonnegative and from the right nonpositive.
 Raising $w$ lowers $y$, so the right side of $w$ meets the left side of $y$ and conversely: the
 derivative of $N$ from the left is $1-T'_-(w)-A(1-\delta)(1-C'_+(y))$, and from the right
-$1-T'_+(w)-A(1-\delta)(1-C'_-(y))$ (\WD{215}{hasDerivWithinAt\_ownerNetIncome\_Iic},
-\WD{226}{hasDerivWithinAt\_ownerNetIncome\_Ici}). Mathlib has no one-sided version of Fermat's
+$1-T'_+(w)-A(1-\delta)(1-C'_-(y))$.\footnote{Lean: \WD{215}{hasDerivWithinAt\_ownerNetIncome\_Iic},
+\WD{226}{hasDerivWithinAt\_ownerNetIncome\_Ici}.} Mathlib has no one-sided version of Fermat's
 rule for a maximum within a set, so the pull request proves the two signs from the limit of slopes.
 \end{proof}
 
-With flat rates $T(x)=tx$ and $C(y)=\kappa y$, $N$ is affine in $w$ (\WD{280}{ownerNetIncome\_flat})
+With flat rates $T(x)=tx$ and $C(y)=\kappa y$, $N$ is affine\footnote{Lean: \WD{280}{ownerNetIncome\_flat}.} in $w$
 and the comparison of $1-t$ with $A(1-\delta)(1-\kappa)$ decides: all wages, $w=\pi/A$, when the
-first is larger; all dividends, $w=0$, when it is smaller; every funded wage when they are equal
-(\WD{290}{ownerChoice\_flat\_of\_lt}, \WD{308}{ownerChoice\_flat\_of\_gt},
-\WD{325}{ownerChoice\_flat\_of\_eq}). Ties are kept.
+first is larger; all dividends, $w=0$, when it is smaller; every funded wage when they are equal\footnote{Lean: \WD{290}{ownerChoice\_flat\_of\_lt}, \WD{308}{ownerChoice\_flat\_of\_gt},
+\WD{325}{ownerChoice\_flat\_of\_eq}.}. Ties are kept.
 
-\begin{example}[\WX{60}{wagesChoice}, \WX{69}{dividendsChoice}, \WX{78}{tieChoice}]\inreview{889}
+\begin{example}\inreview{889}
+\footnote{Lean: \WX{60}{wagesChoice}, \WX{69}{dividendsChoice}, \WX{78}{tieChoice}.}%
 Take $\pi=10$, $c=1/4$, $\delta=1/5$ and $\kappa=1/2$, so $A(1-\delta)(1-\kappa)=1/2$ and the funded
 wages are $[0,8]$. A personal rate $t=2/5$ chooses $w=8$, for a net income of $24/5$ against $4$
 when all is distributed; $t=3/5$ chooses $w=0$, for $4$ against $16/5$; and $t=1/2$ makes every
 $w\in[0,8]$ a choice, both corners giving $4$.
 \end{example}
 
-\begin{example}[\WX{87}{kinkSchedule}, \WX{109}{kinkChoice\_eq}, \WX{163}{kink\_left\_condition}, \WX{169}{kink\_right\_condition}]\inreview{889}
+\begin{example}\inreview{889}
+\footnote{Lean: \WX{87}{kinkSchedule}, \WX{109}{kinkChoice\_eq}, \WX{163}{kink\_left\_condition}, \WX{169}{kink\_right\_condition}.}%
 Keep the firm and the dividend side, and tax wages by a schedule at $1/5$ up to $4$ and $3/5$
-above. Net income is $N(w)=4+\frac{3}{10}w-\frac25\max(w-4,0)$
-(\WX{104}{kinkNetIncome\_eq}): the marginal net wage is $4/5$ below the threshold and $2/5$ above,
+above. Net income is $N(w)=4+\frac{3}{10}w-\frac25\max(w-4,0)$:\footnote{Lean: \WX{104}{kinkNetIncome\_eq}.} the marginal net wage is $4/5$ below the threshold and $2/5$ above,
 on either side of the dividend side $1/2$. The only choice is the kink, $w=4$, with net income
-$26/5$ against $4$ for all dividends and $24/5$ for all wages (\WX{133}{kink\_netIncome}). The tax
+$26/5$ against $4$ for all dividends and $24/5$ for all wages\footnote{Lean: \WX{133}{kink\_netIncome}.}. The tax
 has no derivative there, so the equality of the differentiable case does not apply; the one-sided
 conditions of Theorem~\ref{th:wages} hold, both strictly:
 $\frac12\le1-\frac15$ from the left and $1-\frac35\le\frac12$ from the right, with the one-sided
-derivatives $1/5$ and $3/5$ of the schedule at $4$
-(\WX{137}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{145}{kinkSchedule\_hasDerivWithinAt\_Ici}).
+derivatives $1/5$ and $3/5$ of the schedule at $4$.\footnote{Lean: \WX{137}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{145}{kinkSchedule\_hasDerivWithinAt\_Ici}.}
 \end{example}
 
 \section{Further work}

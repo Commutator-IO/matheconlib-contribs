@@ -6,6 +6,9 @@
 \usepackage[margin=2.6cm,marginparwidth=2cm,marginparsep=3mm]{geometry}
 \usepackage{xcolor}
 \usepackage{etoolbox}
+\usepackage[para]{footmisc}
+% Lean references sit in run-in footnotes.
+\setlength{\skip\footins}{6pt plus 2pt minus 2pt}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
 
@@ -140,13 +143,13 @@ between firms and the public budget: they cancel in welfare, which is why $W$ su
 but not the payments.
 
 A \emph{price} is a linear form $p:E\to\R$. Firm $i$ \emph{responds} to $p$ at $a_i$ when $a_i\in F_i$
-and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$ (Lean: \SPm{84}{IsPriceResponse}). A profile
-is \emph{welfare maximizing} when it is feasible and $W(a')\le W(a)$ for every feasible $a'$
-(\SPm{79}{welfareMaximizers}). Feasibility is part of the definition on purpose. In Lean, the
+and $a_i$ maximizes $x\mapsto b_i(x)-p(c_i(x))$ over $F_i$.\footnote{Lean: \SPm{84}{IsPriceResponse}.} A profile
+is \emph{welfare maximizing} when it is feasible and $W(a')\le W(a)$ for every feasible $a'$.\footnote{Lean: \SPm{79}{welfareMaximizers}.} Feasibility is part of the definition on purpose. In Lean, the
 statement \lean{IsMaxOn W F a} says that no point of $F$ does better than $a$, but not that $a$
 belongs to $F$; an early draft of the formalization missed this.
 
-\begin{definition}[Support, \SPm{42}{SupportsOn}]
+\begin{definition}[Support\footnotemark]
+\footnotetext{Lean: \SPm{42}{SupportsOn}.}
 A price $p$ \emph{supports} $D$ at $z\in E$ on a set $S\subseteq E$ when
 $D(z)+p(z'-z)\le D(z')$ for every $z'\in S$: on $S$, the damage lies above the affine function
 through $(z,D(z))$ with linear part $p$.
@@ -154,7 +157,8 @@ through $(z,D(z))$ with linear part $p$.
 
 \section{The supporting-price theorem}
 
-\begin{lemma}[Pointwise comparison, \SPb{113}{welfare\_le\_of\_isPriceResponse}]\label{lem:cmp}
+\begin{lemma}[Pointwise comparison\footnotemark]\label{lem:cmp}
+\footnotetext{Lean: \SPb{113}{welfare\_le\_of\_isPriceResponse}.}
 Let $a$ be a profile of responses to $p$ and $a'$ a feasible profile. If
 $D(\agg a)+p(\agg a'-\agg a)\le D(\agg a')$, then $W(a')\le W(a)$.
 \end{lemma}
@@ -170,7 +174,8 @@ we are left with $\sum_i b_i(a'_i)-D(\agg a')\le\sum_i b_i(a_i)-D(\agg a)$.
 \end{proof}
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#issuecomment-7249755246}
-\begin{theorem}[Supporting price, \SPm{126}{mem\_welfareMaximizers\_of\_isPriceResponse}]\label{th:support}\suggestedmark
+\begin{theorem}[Supporting price\footnotemark]\label{th:support}\suggestedmark
+\footnotetext{Lean: \SPm{126}{mem\_welfareMaximizers\_of\_isPriceResponse}.}
 Let $a$ be a profile of responses to $p$, and let $S$ contain the aggregate of every feasible
 profile. If $p$ supports $D$ at $\agg a$ on $S$, then $a$ is welfare maximizing.
 \end{theorem}
@@ -181,8 +186,7 @@ $a$ is feasible since each $a_i$ is a response. For a feasible $a'$, $\agg a'\in
 Lemma~\ref{lem:cmp} applies.
 \end{proof}
 
-In Lean the theorem is proved this way, by one call to the lemma
-(\SPb{126}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse}), and the cap
+In Lean the theorem is proved this way, by one call to the lemma\footnote{Lean: \SPb{126}{mem\_welfareMaximizers\_\allowbreak of\_isPriceResponse}.}, and the cap
 theorem of Section~\ref{sec:cap} calls the same lemma: the summation of the firms' inequalities
 and the cancellation of the price terms are written once.
 
@@ -196,8 +200,8 @@ needs; the attainable aggregates are enough.
 \section{Pigou's rule}\label{sec:pigou}
 
 The scalar case takes one emission level per firm: $A_i=\R$, $F_i=[0,\infty)$, $c_i(x)=x$,
-$E=\R$, and a per-unit charge $\tau$, that is the price $p(T)=\tau T$ (Lean: \PG{96}{Pigou.toProblem},
-\PG{85}{charge}). Responses to $p$ are then the usual tax responses: $e_i\ge 0$ maximizes
+$E=\R$, and a per-unit charge $\tau$, that is the price $p(T)=\tau T$.\footnote{Lean: \PG{96}{Pigou.toProblem},
+\PG{85}{charge}.} Responses to $p$ are then the usual tax responses: $e_i\ge 0$ maximizes
 $b_i(x)-\tau x$ over $x\ge 0$. The charge may be negative, in which case it is a subsidy; nothing
 in the argument needs a sign.
 
@@ -240,7 +244,8 @@ only the right derivative exists; taking the derivative within $[0,\infty)$ cove
 \end{figure}
 
 
-\begin{corollary}[Pigou's rule, \PG{162}{mem\_welfareMaximizers\_of\_pigou}]
+\begin{corollary}[Pigou's rule\footnotemark]
+\footnotetext{Lean: \PG{162}{mem\_welfareMaximizers\_of\_pigou}.}
 Let $D$ be convex on $[0,\infty)$ and differentiable within $[0,\infty)$ at $S=\sum_i e_i$. If every
 firm responds to the charge $\tau=D'(S)$, the marginal damage at the candidate total, then $e$ is
 welfare maximizing.
@@ -248,14 +253,15 @@ welfare maximizing.
 
 \begin{proof}
 The totals of feasible profiles lie in $[0,\infty)$, on which $\tau$ supports $D$ at $S$ by
-Lemma~\ref{lem:convex} (\PG{155}{supportsDamageAt\_of\_hasDerivWithinAt}). Theorem~\ref{th:support}
+Lemma~\ref{lem:convex}.\footnote{Lean: \PG{155}{supportsDamageAt\_of\_hasDerivWithinAt}.} Theorem~\ref{th:support}
 applies.
 \end{proof}
 
 In Lean, scalar welfare, responses and support are defined through the general notions, and
 the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
-\begin{theorem}[Converse of Pigou's rule, \PC{216}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}]\label{th:converse}\inreview{392}
+\begin{theorem}[Converse of Pigou's rule\footnotemark]\label{th:converse}\inreview{392}
+\footnotetext{Lean: \PC{216}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}.}
 Let every benefit $B_i$ be concave on $[0,\infty)$, and let $D$ have derivative $\tau$ within
 $[0,\infty)$ at $S=\sum_i e_i$. If $e$ is welfare maximizing, every firm responds to the charge
 $\tau$. No convexity of $D$ is needed.
@@ -273,45 +279,47 @@ $S+t(x-y)$ stay in $[0,\infty)$. Hence $B_i(x)-\tau x\le B_i(y)-\tau y$.
 \end{proof}
 
 With a convex damage as well, Pigou's rule and its converse give an equivalence: a profile is a
-response to the marginal damage at its own total exactly when it is welfare maximizing
-(\PC{246}{isTaxResponse\_derivWithin\_iff}). The charge is the derivative at the candidate, fixed
+response to the marginal damage at its own total exactly when it is welfare maximizing\footnote{Lean: \PC{246}{isTaxResponse\_derivWithin\_iff}.}. The charge is the derivative at the candidate, fixed
 across deviations, as in the corollary.
 
-\begin{example}[A firm at zero, \EXP{35}{twoFirmProblem}]
+\begin{example}[A firm at zero\footnotemark]
+\footnotetext{Lean: \EXP{35}{twoFirmProblem}.}
 Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2/2$ and responds
 to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
 profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu. Both benefits
-are concave, so conversely every welfare-maximizing profile responds to the unit charge
-(\PCX{85}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
+are concave, so conversely every welfare-maximizing profile responds to the unit charge\footnote{Lean: \PCX{85}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
 \end{example}
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#discussion_r4729753469}
-\begin{example}[Total zero, \EXP{58}{zeroTotalProblem}]\suggestedmark
+\begin{example}[Total zero\footnotemark]\suggestedmark
+\footnotetext{Lean: \EXP{58}{zeroTotalProblem}.}
 Benefits $-x$ and damage $D(T)=T^2/2$. The right derivative at $0$ is $0$, every firm responds to
 $\tau=0$ with $0$, and the zero profile is welfare maximizing: the rule applies at the boundary of
 the domain of totals.
 \end{example}
 \end{suggested}
 
-\begin{example}[Marginal damage that varies, \PCX{114}{quadraticDamageProblem}]\inreview{392}
+\begin{example}[Marginal damage that varies\footnotemark]\inreview{392}
+\footnotetext{Lean: \PCX{114}{quadraticDamageProblem}.}
 Benefits $5x-x^2/2$ and $x-x^2/2$, damage $D(T)=T^2/2$, so the marginal damage $D'(T)=T$ depends
 on the total. The profile $(5/2,0)$ responds to the charge $\tau=5/2=D'(5/2)$ and is welfare
-maximizing (\PCX{149}{quadraticDamageProblem\_\allowbreak isTaxResponse},
-\PCX{158}{quadraticDamageProblem\_\allowbreak mem\_welfareMaximizers}); the converse applies at
-that rate (\PCX{166}{quadraticDamageProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}).
+maximizing\footnote{Lean: \PCX{149}{quadraticDamageProblem\_\allowbreak isTaxResponse},
+\PCX{158}{quadraticDamageProblem\_\allowbreak mem\_welfareMaximizers}.}; the converse applies at
+that rate\footnote{Lean: \PCX{166}{quadraticDamageProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
 The charge is the marginal damage at the optimum, not at some other total.
 \end{example}
 
-\begin{example}[A kink at zero, \PCX{181}{kinkProblem}]\inreview{392}
+\begin{example}[A kink at zero\footnotemark]\inreview{392}
+\footnotetext{Lean: \PCX{181}{kinkProblem}.}
 One firm with benefit $x/2$ and damage $D(T)=|T|$. Within $[0,\infty)$ the derivative of $D$ at
-$0$ is $1$, and the zero profile responds to the charge $1$
-(\PCX{220}{kinkProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}). It
-does not respond to the charge $0$ (\PCX{231}{kinkProblem\_\allowbreak not\_isTaxResponse\_zero}),
+$0$ is $1$, and the zero profile responds to the charge $1$.\footnote{Lean: \PCX{220}{kinkProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.} It
+does not respond to the charge $0$,\footnote{Lean: \PCX{231}{kinkProblem\_\allowbreak not\_isTaxResponse\_zero}.}
 which is the value Mathlib's convention gives to the ordinary derivative of $|\cdot|$ at $0$: the
 one-sided derivative in Theorem~\ref{th:converse} is the right notion.
 \end{example}
 
-\begin{example}[Weighted contributions, \EXS{33}{weightedProblem}]
+\begin{example}[Weighted contributions\footnotemark]
+\footnotetext{Lean: \EXS{33}{weightedProblem}.}
 Two firms with contributions $c_0(x)=x$ and $c_1(x)=2x$ (a unit of firm $1$'s emission does twice
 the harm), linear damage $D(z)=z$ and price $p=\mathrm{id}$. With benefits $2x-x^2/2$ and
 $3x-x^2/2$, both firms respond with $1$, and the profile is welfare maximizing. The scalar
@@ -324,9 +332,9 @@ explicit.
 
 Add one shared constraint: a linear form $L:E\to\R$ of the aggregate is capped at $b$. For one
 pollutant, $L=\mathrm{id}$ and $b$ is a cap on total emissions; for several, $L$ can weight them.
-A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$ (\CAP{54}{capFeasibleProfiles}), and
+A profile is \emph{cap-feasible} when it is feasible and $L(\agg a)\le b$,\footnote{Lean: \CAP{54}{capFeasibleProfiles}.} and
 it is \emph{welfare maximizing under the cap} when it is cap-feasible and no cap-feasible profile
-has more welfare (\CAP{58}{capWelfareMaximizers}).
+has more welfare\footnote{Lean: \CAP{58}{capWelfareMaximizers}.}.
 
 The firms face the price $p+\lambda L$: the damage charge $p$ and a cap price $\lambda$ on the
 capped quantity, the price of a permit. Cap charges are signed transfers: the charge
@@ -335,8 +343,9 @@ negative values. Welfare is total benefit minus damage, and the model leaves the
 use of transfers open.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/issues/356\#issuecomment-7262502873}
-\begin{theorem}[Supporting price under a cap]\label{th:cap}\suggestedmark\reviewedmark
-(Lean: \CAP{82}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile of responses to $p+\lambda L$, with
+\begin{theorem}[Supporting price under a cap\footnotemark]\label{th:cap}\suggestedmark\reviewedmark
+\footnotetext{Lean: \CAP{82}{mem\_capWelfareMaximizers\_\allowbreak of\_isPriceResponse}.}
+Let $a$ be a profile of responses to $p+\lambda L$, with
 \begin{enumerate}
 \item $\lambda\ge 0$ and $L(\agg a)\le b$;
 \item complementary slackness: $\lambda\,(L(\agg a)-b)=0$;
@@ -375,7 +384,8 @@ privately attainable aggregates and support on the cap-feasible ones only.
 The Lean proof follows these steps: it applies Lemma~\ref{lem:cmp} to a copy of the problem whose
 damage is $D_\lambda$, then two lines of arithmetic carry the inequality back to $W$.
 
-\begin{example}[Binding and slack caps, \CAPX{39}{twoFirmCapProblem}]\reviewedmark
+\begin{example}[Binding and slack caps\footnotemark]\reviewedmark
+\footnotetext{Lean: \CAPX{39}{twoFirmCapProblem}.}
 Two firms with benefit $2x-x^2/2$, no damage, and a cap on total emissions. At permit price
 $\lambda\le 2$ each firm responds with $2-\lambda$.
 \begin{itemize}
@@ -426,13 +436,14 @@ The support set matters when the damage is not convex on all of $E$. The last ex
 damage that saturates, supported by the charge only on the aggregates the cap allows.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/382\#discussion_r4749118018}
-\begin{example}[Support on a restricted set, \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}]\suggestedmark\reviewedmark
+\begin{example}[Support on a restricted set\footnotemark]\suggestedmark\reviewedmark
+\footnotetext{Lean: \CAPX{117}{oneFirmCapProblem\_\allowbreak mem\_capWelfareMaximizers}.}
 One firm emits $x\ge 0$ with benefit $4x-x^2/2$, the damage is $D(z)=\min(z,1)$, the damage
 charge is $p(z)=z$, and the cap is $L(z)=2z\le 2$. At the cap price $\lambda=1$ the firm pays
 $p+\lambda L=3$ per unit and emits $1$; the cap binds. The charge supports $D$ at $1$ on
-$(-\infty,1]$ (\CAPX{101}{supportsOn\_Iic\_oneFirmCapProblem}), which contains every aggregate
+$(-\infty,1]$,\footnote{Lean: \CAPX{101}{supportsOn\_Iic\_oneFirmCapProblem}.} which contains every aggregate
 meeting the cap, so Theorem~\ref{th:cap} applies with $S=(-\infty,1]$. It does not support $D$ on
-all of $\R$ (\CAPX{108}{not\_supportsOn\_univ\_oneFirmCapProblem}): at $z=2$ the support
+all of $\R$:\footnote{Lean: \CAPX{108}{not\_supportsOn\_univ\_oneFirmCapProblem}.} at $z=2$ the support
 inequality reads $D(1)+(2-1)=2\le 1=D(2)$, which is false (Figure~\ref{fig:restricted}).
 \end{example}
 \end{suggested}
@@ -466,14 +477,15 @@ $z>1$. Theorem~\ref{th:cap} needs support only on a set containing the cap-feasi
 Several caps can bind the same aggregate: the loads of the links of a network, or several
 pollutants each under its own cap. Take a finite index set $K$, linear forms $L_k:E\to\R$ and
 bounds $b_k$ for $k\in K$. A profile is \emph{jointly feasible} when it is feasible and
-$L_k(\agg a)\le b_k$ for every $k$ (\JC{55}{jointlyFeasibleProfiles}), and \emph{welfare
+$L_k(\agg a)\le b_k$ for every $k$,\footnote{Lean: \JC{55}{jointlyFeasibleProfiles}.} and \emph{welfare
 maximizing under the caps} when it is jointly feasible and no jointly feasible profile has more
-welfare (\JC{60}{jointWelfareMaximizers}). Each cap has its own price $\lambda_k$, and the firms
+welfare\footnote{Lean: \JC{60}{jointWelfareMaximizers}.}. Each cap has its own price $\lambda_k$, and the firms
 face $p+\sum_k\lambda_kL_k$.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/issues/356\#issuecomment-7300867113}
-\begin{theorem}[Supporting price under finitely many caps]\label{th:jointcaps}\suggestedmark
-\sloppy (Lean: \JC{79}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.) Let $a$ be a profile
+\begin{theorem}[Supporting price under finitely many caps\footnotemark]\label{th:jointcaps}\suggestedmark
+\footnotetext{Lean: \JC{79}{mem\_\allowbreak jointWelfareMaximizers\_\allowbreak of\_isPriceResponse}.}
+\sloppy Let $a$ be a profile
 of responses to $p+\sum_k\lambda_kL_k$, with, for every $k$,
 \begin{enumerate}
 \item $\lambda_k\ge 0$ and $L_k(\agg a)\le b_k$;
@@ -504,23 +516,21 @@ domain directly. Theorem~\ref{th:cap} is the case of a single cap, $K$ a one-poi
 the pull request the one-cap theorem keeps its statement and is derived this way. The multipliers
 $\lambda_k$ are hypotheses; their existence is a separation argument, as for one cap.
 
-\begin{example}[A two-link network, \JCX{88}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers}]
+\begin{example}[A two-link network\footnotemark]
+\footnotetext{Lean: \JCX{88}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers}.}
 Two route operators send flows $x,y\ge 0$. Route $x$ uses both links and route $y$ the first
-only, so the link loads are $x+y$ and $x$, with capacities $2$ and $3/2$
-(\JCX{42}{twoLinkProblem}). Each operator has benefit $2q-q^2/2$ for its flow $q$, and the damage
-is zero. At the link prices $(\lambda_1,\lambda_2)=(1,0)$, each route pays $1$ per unit of flow
-(\JCX{63}{linkPrice\_contribution}) and both operators choose the flow $1$. The loads are $(2,1)$:
-the first link is used to capacity (\JCX{77}{linkLoad\_zero\_twoLinkProblem}) and the second has
-spare capacity at a zero price (\JCX{82}{linkLoad\_one\_twoLinkProblem}), so complementary
+only, so the link loads are $x+y$ and $x$, with capacities $2$ and $3/2$.\footnote{Lean: \JCX{42}{twoLinkProblem}.} Each operator has benefit $2q-q^2/2$ for its flow $q$, and the damage
+is zero. At the link prices $(\lambda_1,\lambda_2)=(1,0)$, each route pays $1$ per unit of flow\footnote{Lean: \JCX{63}{linkPrice\_contribution}.} and both operators choose the flow $1$. The loads are $(2,1)$:
+the first link is used to capacity\footnote{Lean: \JCX{77}{linkLoad\_zero\_twoLinkProblem}.} and the second has
+spare capacity at a zero price\footnote{Lean: \JCX{82}{linkLoad\_one\_twoLinkProblem}.}, so complementary
 slackness holds on both links, in its two forms. Theorem~\ref{th:jointcaps} gives welfare
 maximization among the flows meeting both capacities (Figure~\ref{fig:network}).
 
 \begin{sloppypar}
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/388\#discussion_r4761450309}\color{penCowgill}\suggestedmark
-A second check prices both links (\JCX{134}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}).
-At the link prices $(1/2,1)$ route~$0$ pays $3/2$ and route~$1$ pays $1/2$ per unit of flow
-(\JCX{109}{tightLinkPrice\_\allowbreak contribution}), so the operators choose the flows $(1/2,3/2)$. With
-capacities $(2,1/2)$ both links are used to capacity (\JCX{128}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}),
+A second check prices both links\footnote{Lean: \JCX{134}{twoLinkProblem\_\allowbreak mem\_jointWelfareMaximizers\_tight}.}.
+At the link prices $(1/2,1)$ route~$0$ pays $3/2$ and route~$1$ pays $1/2$ per unit of flow\footnote{Lean: \JCX{109}{tightLinkPrice\_\allowbreak contribution}.}, so the operators choose the flows $(1/2,3/2)$. With
+capacities $(2,1/2)$ both links are used to capacity\footnote{Lean: \JCX{128}{linkLoad\_\allowbreak twoLinkProblem\_tightFlow}.},
 both terms of the combined charge are positive, and the theorem again gives welfare maximization.
 \end{suggested}
 \end{sloppypar}
@@ -561,11 +571,12 @@ so it is a net demand for permits; an application in which it means gross permit
 nonnegative use on each firm's feasible menu. Theorem~\ref{th:cap} gives the sufficiency half of
 the result once the market equilibrium is defined.
 
-\begin{definition}[Permit equilibrium, \PM{55}{IsPermitEquilibrium}]
+\begin{definition}[Permit equilibrium\footnotemark]
+\footnotetext{Lean: \PM{55}{IsPermitEquilibrium}.}
 A profile $a$ is a \emph{permit equilibrium} for the cap $L(\agg a)\le b$ at the price $\lambda$
 when every firm responds to $\lambda L$, the price is nonnegative, $\lambda\ge 0$, the cap is met,
 $L(\agg a)\le b$, and the market clears with complementary slackness,
-$\lambda\,(L(\agg a)-b)=0$. Equivalently (\PM{63}{isPermitEquilibrium\_iff}), the last condition
+$\lambda\,(L(\agg a)-b)=0$. Equivalently\footnote{Lean: \PM{63}{isPermitEquilibrium\_iff}.}, the last condition
 reads $\lambda=0$ or $L(\agg a)=b$: either the permits are all used, or they are free and some may
 go unused.
 \end{definition}
@@ -575,8 +586,7 @@ go unused.
 \item A permit-equilibrium profile at the price $\lambda$ is a profile of responses to the tax
   $\lambda L$ (the first field of the definition).
 \item A profile of responses to a tax $\tau L$ with $\tau\ge 0$ is a permit equilibrium for the
-  cap set at its own realized total, $b=L(\agg a)$, at the price $\lambda=\tau$
-  (\PM{71}{IsPriceResponse.\allowbreak isPermitEquilibrium\_at\_aggregate}).
+  cap set at its own realized total, $b=L(\agg a)$, at the price $\lambda=\tau$.\footnote{Lean: \PM{71}{IsPriceResponse.\allowbreak isPermitEquilibrium\_at\_aggregate}.}
 \end{enumerate}
 \end{proposition}
 
@@ -592,8 +602,9 @@ price and lets the quantity follow; the cap fixes an upper bound on the quantity
 market find the price. At a zero permit price, emissions can be below the cap.
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/383\#discussion_r4749252530}
-\begin{theorem}[Montgomery, least cost, \PM{83}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}]\label{th:montgomery}\suggestedmark
-A permit equilibrium is cap-feasible (\PM{76}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles})
+\begin{theorem}[Montgomery, least cost\footnotemark]\label{th:montgomery}\suggestedmark
+\footnotetext{Lean: \PM{83}{IsPermitEquilibrium.\allowbreak isMaxOn\_totalBenefit}.}
+A permit equilibrium is cap-feasible\footnote{Lean: \PM{76}{IsPermitEquilibrium.\allowbreak mem\_capFeasibleProfiles}.}
 and maximizes total benefit $\sum_i b_i(a_i)$ among the cap-feasible profiles. This holds whatever
 the damage $D$.
 \end{theorem}
@@ -612,19 +623,21 @@ $\sum_i\bigl(b_i(a^0_i)-b_i(a_i)\bigr)$; the baseline does not depend on $a$, so
 benefit and minimizing total abatement cost among the profiles meeting the cap are the same
 problem. Initial allocations of permits do not appear, because permit payments are transfers.
 
-\begin{corollary}[\PM{96}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}]
+\begin{corollary}
+\footnote{Lean: \PM{96}{IsPermitEquilibrium.\allowbreak mem\_capWelfareMaximizers\_\allowbreak of\_damage\_const}.}%
 If the damage $D$ is constant, a permit equilibrium is welfare maximizing under the cap.
 \end{corollary}
 
-\begin{example}[Binding and slack permit markets, \PMX{39}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium}]
+\begin{example}[Binding and slack permit markets\footnotemark]
+\footnotetext{Lean: \PMX{39}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium}.}
 \sloppy Take the two firms of the cap example. Each firm's response to a tax of $1$ per unit is to emit
-$1$ (\PMX{33}{twoFirmCapProblem\_\allowbreak isPriceResponse\_tax}), a total of $2$. By
+$1$,\footnote{Lean: \PMX{33}{twoFirmCapProblem\_\allowbreak isPriceResponse\_tax}.} a total of $2$. By
 Proposition~\ref{prop:taxpermit}(2), this profile is a permit equilibrium for the cap $b=2$ at the
 price $\lambda=1$, with the cap binding, and Theorem~\ref{th:montgomery} gives that it reaches the
-cap at least total cost (\PMX{57}{twoFirmCapProblem\_\allowbreak isMaxOn\_totalBenefit}).
+cap at least total cost\footnote{Lean: \PMX{57}{twoFirmCapProblem\_\allowbreak isMaxOn\_totalBenefit}.}.
 
 With the cap $b=5$, the price $\lambda=0$ is a permit equilibrium in which each firm emits $2$, a
-total of $4$, and one permit goes unused (\PMX{47}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium\_slack}). The two examples
+total of $4$, and one permit goes unused\footnote{Lean: \PMX{47}{twoFirmCapProblem\_\allowbreak isPermitEquilibrium\_slack}.}. The two examples
 exercise the two ways complementary slackness can hold (Figure~\ref{fig:leastcost}).
 \end{example}
 
@@ -663,7 +676,7 @@ market power are also left out.
 
 Under certainty, a charge and a cap reach the same allocation (Section~\ref{sec:permits}). Weitzman
 \cite{weitzman} showed that they differ when the regulator does not know the firms' costs. The
-example \WZ{67}{Weitzman.Model} takes the case where his second-order approximation
+Lean example\footnote{Lean: \WZ{67}{Weitzman.Model}.} takes the case where his second-order approximation
 \cite[§III, (20)]{weitzman} is exact: output $q\in\mathbb R$ has
 benefit $B(q)=b_1q-\tfrac{b_2}{2}q^2$ and cost $C(q,\theta)=(c_1+\theta)q+\tfrac{c_2}{2}q^2$, so
 $B''=-b_2$ and $C''=c_2$. The cost shock $\theta$ is a real random variable on a probability space,
@@ -673,47 +686,46 @@ resource cost, $W(q,\theta)=B(q)-C(q,\theta)$.
 
 Under a \emph{quantity}, the regulator fixes $q$ before $\theta$ is known. Under a \emph{price}, it
 fixes $p$, and firms then supply where marginal cost equals $p$,
-$s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ when $c_2>0$
-(\WZ{107}{isMaxOn\_supply}). Write $w(q)=W(q,0)=(b_1-c_1)q-\tfrac{b_2+c_2}{2}q^2$ for welfare
+$s(p,\theta)=(p-c_1-\theta)/c_2$, which maximizes their profit $pq-C(q,\theta)$ when $c_2>0$.\footnote{Lean: \WZ{107}{isMaxOn\_supply}.} Write $w(q)=W(q,0)=(b_1-c_1)q-\tfrac{b_2+c_2}{2}q^2$ for welfare
 without shock, $\hat q=(b_1-c_1)/(b_2+c_2)$ for its stationary point, and $\hat p=c_1+c_2\hat q$
 for the price at which firms supply $\hat q$ without shock.
 
-\begin{proposition}[\WZ{200}{expected\_\allowbreak welfare\_\allowbreak gap\_eq}]\label{prop:wzgap}
+\begin{proposition}\label{prop:wzgap}
+\footnote{Lean: \WZ{200}{expected\_\allowbreak welfare\_\allowbreak gap\_eq}.}%
 If $c_2\neq0$, then
 \[
   \mathbb E\,W\bigl(s(\hat p,\theta),\theta\bigr)-\mathbb E\,W(\hat q,\theta)
   =\frac{\sigma^2\,(B''+C'')}{2\,C''^2}.
 \]
 More generally, any price $p$ beats the quantity $(p-c_1)/c_2$ it induces without shock by the same
-amount (\WZ{190}{integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak sub\_quantity}).
+amount\footnote{Lean: \WZ{190}{integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak sub\_quantity}.}.
 \end{proposition}
 
 The identity says nothing yet about the best instruments. Reading $\hat q$ and $\hat p$ that way
 needs firms that maximize profit, $c_2>0$, and a regulator whose expected welfare has a maximum,
 $b_2+c_2>0$.
 
-\begin{theorem}[Weitzman, \WZ{219}{weitzman}]\label{th:weitzman}
-Let $c_2>0$ and $b_2+c_2>0$. Then $\hat q$ is the best quantity and $\hat p$ the best price
-(\WZ{174}{integral\_\allowbreak welfare\_\allowbreak quantity\_le},
-\WZ{181}{integral\_\allowbreak welfare\_\allowbreak price\_le}). If moreover $\sigma^2>0$, the best
+\begin{theorem}[Weitzman\footnotemark]\label{th:weitzman}
+\footnotetext{Lean: \WZ{219}{weitzman}.}
+Let $c_2>0$ and $b_2+c_2>0$. Then $\hat q$ is the best quantity and $\hat p$ the best price\footnote{Lean: \WZ{174}{integral\_\allowbreak welfare\_\allowbreak quantity\_le},
+\WZ{181}{integral\_\allowbreak welfare\_\allowbreak price\_le}.}. If moreover $\sigma^2>0$, the best
 price beats every quantity exactly when $b_2<c_2$, and the best quantity beats every price exactly
-when $c_2<b_2$ (\WZ{229}{forall\_\allowbreak integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak lt\_iff}).
+when $c_2<b_2$.\footnote{Lean: \WZ{229}{forall\_\allowbreak integral\_\allowbreak welfare\_\allowbreak price\_\allowbreak lt\_iff}.}
 \end{theorem}
 
 \begin{proof}
 Since $W(q,\theta)=w(q)-\theta q$ and $\mathbb E\theta=0$, a quantity gives
-$\mathbb E\,W(q,\theta)=w(q)$ (\WZ{159}{integral\_welfare\_quantity}); this needs only $\theta$
+$\mathbb E\,W(q,\theta)=w(q)$;\footnote{Lean: \WZ{159}{integral\_welfare\_quantity}.} this needs only $\theta$
 integrable. A price gives the output $s_0-\theta/c_2$, with $s_0=(p-c_1)/c_2$, and expanding $w$
 around $s_0$,
 \[
   W\bigl(s(p,\theta),\theta\bigr)=w(s_0)+\beta\,\theta+\frac{c_2-b_2}{2c_2^2}\,\theta^2
 \]
-for a constant $\beta$ (\WZ{131}{welfare\_supply}). The linear term has mean zero and the
+for a constant $\beta$.\footnote{Lean: \WZ{131}{welfare\_supply}.} The linear term has mean zero and the
 quadratic term has mean $\sigma^2(c_2-b_2)/(2c_2^2)$, so
-$\mathbb E\,W(s(p,\theta),\theta)=w(s_0)+\sigma^2(c_2-b_2)/(2c_2^2)$
-(\WZ{167}{integral\_welfare\_price}). At $p=\hat p$, $s_0=\hat q$, which gives
-Proposition~\ref{prop:wzgap}. The completed square
-$w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ (\WZ{118}{certainWelfare\_le}) gives the optimality
+$\mathbb E\,W(s(p,\theta),\theta)=w(s_0)+\sigma^2(c_2-b_2)/(2c_2^2)$.\footnote{Lean: \WZ{167}{integral\_welfare\_price}.} At $p=\hat p$, $s_0=\hat q$, which gives
+Proposition~\ref{prop:wzgap}. The completed square\footnote{Lean: \WZ{118}{certainWelfare\_le}.}
+$w(\hat q)-w(q)=\tfrac{b_2+c_2}{2}(q-\hat q)^2$ gives the optimality
 of $\hat q$ and $\hat p$. When $b_2<c_2$ and $\sigma^2>0$, every quantity $q$ gives at most
 $\mathbb E\,W(\hat q,\theta)$, which is strictly below the best price by the proposition; when
 $c_2<b_2$, every price gives at most the best price, strictly below $\hat q$. Conversely, testing
@@ -723,11 +735,9 @@ at $q=\hat q$ or $p=\hat p$ forces the sign of $c_2-b_2$.
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/398\#discussion_r4770073955}
 \begin{example}\suggestedmark
 Take a shock of $\pm1$ with equal probabilities, so $\sigma^2=1$, and
-$(b_1,b_2,c_1,c_2)=(4,1,0,2)$ (\WZ{272}{steepCost}). The best price beats the best quantity by
-$1/8$ (\WZ{280}{steepCost\_\allowbreak expected\_\allowbreak welfare\_gap}) and every quantity
-(\WZ{289}{steepCost\_price\_lt}). With $b_2=3$ the ranking reverses: the best quantity beats every
-price (\WZ{298}{steepBenefit\_\allowbreak quantity\_lt}); with $b_2=2$ the two tie
-(\WZ{307}{balanced\_\allowbreak expected\_\allowbreak welfare\_gap}).
+$(b_1,b_2,c_1,c_2)=(4,1,0,2)$.\footnote{Lean: \WZ{272}{steepCost}.} The best price beats the best quantity\footnote{Lean: \WZ{280}{steepCost\_\allowbreak expected\_\allowbreak welfare\_gap}.} by
+$1/8$ and every quantity\footnote{Lean: \WZ{289}{steepCost\_price\_lt}.}. With $b_2=3$ the ranking reverses: the best quantity beats every
+price\footnote{Lean: \WZ{298}{steepBenefit\_\allowbreak quantity\_lt}.}; with $b_2=2$ the two tie\footnote{Lean: \WZ{307}{balanced\_\allowbreak expected\_\allowbreak welfare\_gap}.}.
 \end{example}
 \end{suggested}
 
@@ -752,12 +762,12 @@ possibly infinite, and $Y_i\subseteq E$ the production set of firm $i$, with no 
 assumed. A plan $y_i\in Y_i$ \emph{maximizes profit} at a continuous linear price $q:E\to\R$ when
 $q(z)\le q(y_i)$ for every $z\in Y_i$. At proposed plans $y=(y_i)$, the unilateral deviations are
 \[
-\Delta=\{\,z-y_i : i\in I,\ z\in Y_i\,\}
-\qquad(\FS{MathEconLib/Firm/PriceSupport.lean}{18}{feasibleDeviations}),
+\Delta=\{\,z-y_i : i\in I,\ z\in Y_i\,\},
 \]
-and $K$ is the closure of the convex cone they generate.
+and $K$ is the closure of the convex cone they generate.\footnote{Lean: \FS{MathEconLib/Firm/PriceSupport.lean}{18}{feasibleDeviations}.}
 
-\begin{theorem}[Aguiar, \FS{MathEconLib/Firm/PriceSupport.lean}{24}{exists\_common\_price\_\allowbreak iff\_numeraire\_notMem\_closedCone}]\label{th:common}\inreview{373}
+\begin{theorem}[Aguiar\footnotemark]\label{th:common}\inreview{373}
+\footnotetext{Lean: \FS{MathEconLib/Firm/PriceSupport.lean}{24}{exists\_common\_price\_\allowbreak iff\_numeraire\_notMem\_closedCone}.}
 Let $y_i\in Y_i$ for every $i$, and let $u\in E$ be a numéraire. There is a continuous linear
 price $q$ with $q(u)=1$ at which every $y_i$ maximizes profit if and only if $u\notin K$.
 \end{theorem}
@@ -767,12 +777,10 @@ If $q$ exists, it is nonpositive on $\Delta$, since $q(z)-q(y_i)\le 0$, hence on
 $\Delta$ generates and, by continuity, on $K$; as $q(u)=1$, $u\notin K$. Conversely, if
 $u\notin K$, the closed convex cone $K$ and the point $u$ are separated by a continuous linear
 functional $f$ (Hahn--Banach, which needs local convexity): $f(u)>\sup_K f$. As $K$ is a cone
-containing $0$, $\sup_K f=0$, so $f\le 0$ on $K$ and $f(u)>0$; the price $q=f/f(u)$ works
-(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{25}{exists\_normalized\_support\_\allowbreak iff\_notMem\_closedCone}).
+containing $0$, $\sup_K f=0$, so $f\le 0$ on $K$ and $f(u)>0$; the price $q=f/f(u)$ works\footnote{Lean: \FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{25}{exists\_normalized\_support\_\allowbreak iff\_notMem\_closedCone}.}.
 \end{proof}
 
-Without a prescribed numéraire, a nonzero common price exists exactly when $K\ne E$
-(\FS{MathEconLib/Firm/PriceSupport.lean}{45}{exists\_nonzero\_common\_price\_\allowbreak iff\_closedCone\_ne\_top}).
+Without a prescribed numéraire, a nonzero common price exists exactly when $K\ne E$.\footnote{Lean: \FS{MathEconLib/Firm/PriceSupport.lean}{45}{exists\_nonzero\_common\_price\_\allowbreak iff\_closedCone\_ne\_top}.}
 The criterion is exact and asks nothing of the technologies: convexity enters only through the
 cone $K$, which convexifies the deviations. In the classical second welfare theorem, convex
 technologies are what make $K$ a proper cone; here that step is left to the user of the theorem.
@@ -783,29 +791,24 @@ With finitely many firms and a common linear price $q$, the pull request also pr
 aggregation step of Mas-Colell, Whinston and Green \cite[Proposition~5.E.1]{mwg}, separately from
 separation and taxation. For a feasible decomposition $y_i\in Y_i$, the total $\sum_iy_i$
 maximizes profit on the Minkowski sum $\sum_iY_i$ if and only if every $y_i$ maximizes profit on
-$Y_i$ (\FS{MathEconLib/Firm/Aggregation.lean}{33}{sum\_mem\_profitMaximizers\_iff}); industry
-supply is therefore the sum of the individual supply correspondences
-(\FS{MathEconLib/Firm/Aggregation.lean}{63}{profitMaximizers\_sum}), and attained profits add
-(\FS{MathEconLib/Firm/Aggregation.lean}{75}{AttainsProfit.sum}). None of this needs convexity or
+$Y_i$;\footnote{Lean: \FS{MathEconLib/Firm/Aggregation.lean}{33}{sum\_mem\_profitMaximizers\_iff}.} industry
+supply is therefore the sum of the individual supply correspondences\footnote{Lean: \FS{MathEconLib/Firm/Aggregation.lean}{63}{profitMaximizers\_sum}.}, and attained profits add\footnote{Lean: \FS{MathEconLib/Firm/Aggregation.lean}{75}{AttainsProfit.sum}.}. None of this needs convexity or
 topology. For one technology, two profit-maximizing plans $y_1,y_2$ at prices $q_1,q_2$ satisfy the
-law of supply $(q_2-q_1)(y_2-y_1)\ge0$, ties allowed
-(\FS{MathEconLib/Firm.lean}{80}{law\_of\_supply}).
+law of supply $(q_2-q_1)(y_2-y_1)\ge0$, ties allowed\footnote{Lean: \FS{MathEconLib/Firm.lean}{80}{law\_of\_supply}.}.
 
 \subsection{Back to the externality}
 
 A problem of Section~1 fits this frame by giving each action its \emph{net output}
-$(b_i(x),c_i(x))\in\R\times E$, money and contribution, priced at $(m,e)\mapsto m-p(e)$
-(\FS{MathEconLib/Competition/FirmSupport.lean}{24}{netOutputPrice}). A profile is then a
+$(b_i(x),c_i(x))\in\R\times E$, money and contribution, priced at $(m,e)\mapsto m-p(e)$.\footnote{Lean: \FS{MathEconLib/Competition/FirmSupport.lean}{24}{netOutputPrice}.} A profile is then a
 response to $p$ exactly when each $a_i$ is feasible and its net output maximizes profit at that
-price among the firm's attainable net outputs
-(\FS{MathEconLib/Competition/FirmSupport.lean}{37}{isPriceResponse\_iff\_\allowbreak profitMaximizers}).
+price among the firm's attainable net outputs\footnote{Lean: \FS{MathEconLib/Competition/FirmSupport.lean}{37}{isPriceResponse\_iff\_\allowbreak profitMaximizers}.}.
 Two consequences follow from the firm interface:
 \begin{itemize}
-\item \emph{Law of supply} (\FS{MathEconLib/Competition/FirmSupport.lean}{52}{charge\_change\_\allowbreak contribution\_nonpos}).
+\item \emph{Law of supply}\footnote{Lean: \FS{MathEconLib/Competition/FirmSupport.lean}{52}{charge\_change\_\allowbreak contribution\_nonpos}.}.
   If $a^1$ and $a^2$ respond to $p_1$ and $p_2$, then for every firm
   $(p_2-p_1)\bigl(c_i(a^2_i)-c_i(a^1_i)\bigr)\le 0$. For scalar taxes, a higher tax induces
   weakly lower emissions.
-\item \emph{Aggregate form} (\FS{MathEconLib/Competition/FirmSupport.lean}{67}{isPriceResponse\_iff\_\allowbreak aggregate}).
+\item \emph{Aggregate form}\footnote{Lean: \FS{MathEconLib/Competition/FirmSupport.lean}{67}{isPriceResponse\_iff\_\allowbreak aggregate}.}.
   With finitely many firms, $a$ responds to $p$ exactly when it is feasible and
   $\sum_i b_i(a'_i)-\sum_i b_i(a_i)\le p(\agg a'-\agg a)$ for every feasible $a'$; deviating
   one firm at a time recovers the individual conditions, because the menus are independent.
@@ -814,14 +817,14 @@ Two consequences follow from the firm interface:
 \subsection{An exact test for an implementing charge}
 
 The hypotheses of Theorem~\ref{th:support} are a family of linear inequalities in the price. Collect
-them as pairs $(e,m)\in E\times\R$, a change in contribution and a change in money:
+them as pairs $(e,m)\in E\times\R$, a change in contribution and a change in money:\footnote{Lean: \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{32}{priceComparisons}.}
 \[
 R(a,S)=\bigl\{(c_i(x)-c_i(a_i),\ b_i(x)-b_i(a_i)) : i\in I,\ x\in F_i\bigr\}
-\cup\bigl\{(\agg a-z,\ D(\agg a)-D(z)) : z\in S\bigr\}
+\cup\bigl\{(\agg a-z,\ D(\agg a)-D(z)) : z\in S\bigr\}.
 \]
-(\FS{MathEconLib/Competition/PriceSupportAlternative.lean}{32}{priceComparisons}).
 
-\begin{proposition}[\FS{MathEconLib/Competition/PriceSupportAlternative.lean}{38}{priceResponse\_\allowbreak and\_support\_iff}]\inreview{373}
+\begin{proposition}\inreview{373}
+\footnote{Lean: \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{38}{priceResponse\_\allowbreak and\_support\_iff}.}%
 For a feasible profile $a$, the profile responds to $p$ and $p$ supports $D$ at $\agg a$ on $S$
 if and only if $m\le p(e)$ for every $(e,m)\in R(a,S)$.
 \end{proposition}
@@ -831,7 +834,8 @@ For a firm comparison, $m\le p(e)$ reads $b_i(x)-p(c_i(x))\le b_i(a_i)-p(c_i(a_i
 comparison it reads $D(\agg a)+p(z-\agg a)\le D(z)$.
 \end{proof}
 
-\begin{theorem}[Aguiar, \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{73}{exists\_price\_\allowbreak iff\_no\_pure\_money\_gain}]\label{th:alternative}\inreview{373}
+\begin{theorem}[Aguiar\footnotemark]\label{th:alternative}\inreview{373}
+\footnotetext{Lean: \FS{MathEconLib/Competition/PriceSupportAlternative.lean}{73}{exists\_price\_\allowbreak iff\_no\_pure\_money\_gain}.}
 Let $E$ be locally convex and $a$ feasible. There is a continuous linear $p$ to which $a$ responds
 and which supports $D$ at $\agg a$ on $S$ if and only if $(0,1)$ lies outside the closed convex
 cone generated by $R(a,S)$.
@@ -839,22 +843,20 @@ cone generated by $R(a,S)$.
 
 The condition says that no nonnegative combination of the comparisons, even in the limit, yields a
 unit of money at zero net contribution: there is no ``pure money gain''. The proof applies
-Theorem~\ref{th:common} in $E\times\R$ with the numéraire $(0,1)$
-(\FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{50}{exists\_continuousLinearMap\_\allowbreak majorant\_iff\_unit\_notMem\_closedCone}).
+Theorem~\ref{th:common} in $E\times\R$ with the numéraire $(0,1)$.\footnote{Lean: \FS{MathEconLib/ForMathlib/NormalizedConeSeparation.lean}{50}{exists\_continuousLinearMap\_\allowbreak majorant\_iff\_unit\_notMem\_closedCone}.}
 Firm menus and the damage may be nonconvex or discontinuous. The combinations in the cone need not
 be feasible changes of production; they combine inequalities evaluated at the candidate. When $S$
 contains the attainable aggregates, Theorem~\ref{th:alternative} is therefore an exact test for
 the hypotheses of Theorem~\ref{th:support}, and thus a sufficient test for $a$ to be welfare
 maximizing and implemented by a common charge. The covering assumption cannot be dropped: with
-$S$ empty, the test passes at an inefficient profile of a one-firm example
-(\FS{MathEconLibExamples/Firm/PriceSupport.lean}{135}{damageProblem\_\allowbreak empty\_domain\_criterion},
-\FS{MathEconLibExamples/Firm/PriceSupport.lean}{143}{damageProblem\_\allowbreak one\_not\_optimal}).
+$S$ empty, the test passes at an inefficient profile of a one-firm example\footnote{Lean: \FS{MathEconLibExamples/Firm/PriceSupport.lean}{135}{damageProblem\_\allowbreak empty\_domain\_criterion},
+\FS{MathEconLibExamples/Firm/PriceSupport.lean}{143}{damageProblem\_\allowbreak one\_not\_optimal}.}.
 
 \subsection{Pigou recovered}
 
 The pull request also derives the scalar rule of Section~\ref{sec:pigou} as a client of the vector
 theorem, with its original hypotheses, including the derivative within $[0,\infty)$ at a total of
-zero emissions (\FS{MathEconLibTest/Competition/PigouSpecialization.lean}{28}{original\_pigou\_rule}).
+zero emissions\footnote{Lean: \FS{MathEconLibTest/Competition/PigouSpecialization.lean}{28}{original\_pigou\_rule}.}.
 A further contribution, the recovery of production technologies from prices and profits (pull
 request \#374), builds on the same firm interface.
 
