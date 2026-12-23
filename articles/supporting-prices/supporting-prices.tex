@@ -47,7 +47,7 @@
 \newcommand{\JC}[2]{\href{\jcurl/MathEconLib/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 \newcommand{\JCX}[2]{\href{\jcurl/MathEconLibExamples/Competition/JointCaps.lean\#L#1}{\byHua{#2}}}
 % Common supporting prices: fixed commit of the branch of pull request #373 (V.\,H. Aguiar).
-\newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/c3abddfceb6e195e9ce8209de3d2800de2081148}
+\newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/cb9f0acaa4f0460d9b9c7f25f70900edb56b8e48}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
 \newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/c1536f6ea206c717c51e49c92463f8bae8906ac0}
@@ -79,7 +79,7 @@
 \title{Pigouvian taxes and emission caps as supporting prices\\[2pt]
 \large The mathematics behind matheconlib \#356}
 \author{Michel Hua}
-\date{Draft, 20 December 2026}
+\date{Draft, 23 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -114,8 +114,8 @@ merged, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
 at commit \href{https://github.com/mycaule/matheconlib/commit/c1536f6ea206c717c51e49c92463f8bae8906ac0}{\texttt{c1536f6}}.
 Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
-results of Section~\ref{sec:existence} are V.\,H. Aguiar's, in pull request \#373, approved by B. Cowgill on 21 December 2026 and not yet merged, at
-commit \href{https://github.com/matheconlib/matheconlib/commit/c3abddfceb6e195e9ce8209de3d2800de2081148}{\texttt{c3abddf}}
+results of Section~\ref{sec:existence} are V.\,H. Aguiar's, in pull request \#373, approved by B. Cowgill on 21 December 2026, brought up to date with the main branch on 23 December (\#944) and not yet merged, at
+commit \href{https://github.com/matheconlib/matheconlib/commit/cb9f0acaa4f0460d9b9c7f25f70900edb56b8e48}{\texttt{cb9f0ac}}
 of the branch \texttt{codex/firm-pigou-joint}. Results whose pull request is not merged carry a
 flag in the margin; their statements may still change in review.
 Links to the Lean code are coloured by author: \textcolor{penHua}{blue} for M. Hua,
@@ -753,7 +753,7 @@ independent of output would not change the comparison.
 The theorems above take a price as given and conclude optimality. Whether a supporting price
 exists at all is a different question. V.\,H. Aguiar answered it in pull request \#373, with a
 separate firm interface and the requirement that Pigou's rule be recovered as a specialization.
-This section describes his statements at commit \texttt{c3abddf}, refreshed on 21 December 2026; the Lean code is his.
+This section describes his statements at commit \texttt{cb9f0ac} of 23 December 2026; the Lean code is his.
 
 \subsection{A common price for a family of firms}
 
@@ -791,9 +791,10 @@ With finitely many firms and a common linear price $q$, the pull request also pr
 aggregation step of Mas-Colell, Whinston and Green \cite[Proposition~5.E.1]{mwg}, separately from
 separation and taxation. For a feasible decomposition $y_i\in Y_i$, the total $\sum_iy_i$
 maximizes profit on the Minkowski sum $\sum_iY_i$ if and only if every $y_i$ maximizes profit on
-$Y_i$;\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{33}{sum\_mem\_profitMaximizers\_iff}.} industry
-supply is therefore the sum of the individual supply correspondences\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{63}{profitMaximizers\_sum}.}, and attained profits add\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{75}{AttainsProfit.sum}.}. None of this needs convexity or
-topology. For one technology, two profit-maximizing plans $y_1,y_2$ at prices $q_1,q_2$ satisfy the
+$Y_i$;\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{36}{sum\_mem\_profitMaximizers\_iff}.} industry
+supply is therefore the sum of the individual supply correspondences\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{62}{profitMaximizers\_sum}.}, and attained profits add\footnote{\FS{MathEconLib/Firm/Aggregation.lean}{74}{AttainsProfit.sum}.}. The book states the proposition for
+strictly positive prices; the supply identity holds here at any linear price. None of this needs
+convexity or topology. For one technology, two profit-maximizing plans $y_1,y_2$ at prices $q_1,q_2$ satisfy the
 law of supply $(q_2-q_1)(y_2-y_1)\ge0$, ties allowed\footnote{\FS{MathEconLib/Firm.lean}{80}{law\_of\_supply}.}.
 
 \subsection{Back to the externality}
