@@ -68,7 +68,7 @@
 \title{Progressive income taxes: average rates, brackets and income splitting\\[2pt]
 \large The mathematics behind matheconlib \#399 and \#401}
 \author{Michel Hua}
-\date{Draft, 20 December 2026}
+\date{Draft, 26 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -501,6 +501,10 @@ derivatives $1/5$ and $3/5$ of the schedule at $4$.\footnote{\WX{137}{kinkSchedu
 
 The issue lists the following as later steps.
 \begin{itemize}
+\item \emph{Average and marginal rates at a point.} For a convex tax with $T(0)=0$, the average rate
+at $x>0$ is at most the right-hand derivative of $T$ at $x$; and a bracket schedule is differentiable
+at a threshold exactly when the two adjacent rates are equal. B. Cowgill's draft pull requests
+\#908 and \#909, stacked on \#888, prove these two statements.
 \item \emph{Kinks in the wage choice.} A selected chosen wage, and the finite search over the
 kinks of $T$ and $C$.
 \item \emph{Measures of progression} \cite{musgrave-thin} and the theorem of Jakobsson and Fellman
