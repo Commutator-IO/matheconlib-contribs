@@ -38,7 +38,7 @@
 \newcommand{\DS}[2]{\href{\rdurl/MathEconLib/ForMathlib/Analysis/Convex/DoublyStochasticMatrix.lean\#L#1}{\byHua{#2}}}
 \newcommand{\RX}[2]{\href{\rdurl/MathEconLibExamples/Taxation/Redistribution.lean\#L#1}{\byHua{#2}}}
 % Follow-up pull requests #887 (flat-option), #888 (threshold-rates), #889 (wages-dividends).
-\newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/980e74c73eb90e63db2e9e47d062710b392e2505}
+\newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/81d8d82395f0e97f31ec0bb95cb0fe0756ea5cdf}
 \newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/2543cf6124f8ed043956660f34fa78cd27cc8a9c}
 \newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/3eac6d270a48d895748a9dba33c9a15cd159811e}
 \newcommand{\FO}[2]{\href{\flurl/MathEconLib/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
@@ -68,7 +68,7 @@
 \title{Progressive income taxes: average rates, brackets and income splitting\\[2pt]
 \large The mathematics behind matheconlib \#399 and \#401}
 \author{Michel Hua}
-\date{Draft, 26 December 2026}
+\date{Draft, 28 December 2026}
 
 \emergencystretch=3em
 \begin{document}
@@ -100,7 +100,7 @@ cited at commit \href{https://github.com/mycaule/matheconlib/commit/e258f82d6253
 Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887 and \#889, each
 stacked on \#406; \#888 was approved by B. Cowgill on 21 December 2026, the other two are in review. They are cited at commits
 \href{https://github.com/mycaule/matheconlib/commit/2543cf6124f8ed043956660f34fa78cd27cc8a9c}{\texttt{2543cf6}},
-\href{https://github.com/mycaule/matheconlib/commit/980e74c73eb90e63db2e9e47d062710b392e2505}{\texttt{980e74c}} and
+\href{https://github.com/mycaule/matheconlib/commit/81d8d82395f0e97f31ec0bb95cb0fe0756ea5cdf}{\texttt{81d8d82}} and
 \href{https://github.com/mycaule/matheconlib/commit/3eac6d270a48d895748a9dba33c9a15cd159811e}{\texttt{3eac6d2}}. Statements
 still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for M. Hua, and so are the
 statements. Statements whose content B. Cowgill specified in his design review of issue \#399 are
@@ -413,15 +413,16 @@ $D(d_1)\le\max(D(0),D(d_2))\le0$.
 
 The theorem does not promise a single switching point, and the review asked for exactly this
 caution. With no tax and $\tau=1/2$, $D(d)=-d/2$: the schedule is preferred everywhere and no
-threshold $c$ satisfies $D(d)\le0\iff d\le c$.\footnote{\FX{43}{zeroTax\_scheduleExtraCost},
-\FX{54}{zeroTax\_not\_exists\_switch}.} With $T(x)=\tau x$ and $a=1$, $D=0$: every $d$ is a tie\footnote{\FX{61}{linearTax\_scheduleExtraCost}.}. The hypothesis $a\le1$ of the issue is not needed.
+threshold $c$ satisfies $D(d)\le0\iff d\le c$.\footnote{\FX{44}{zeroTax\_scheduleExtraCost},
+\FX{55}{zeroTax\_not\_exists\_switch}.} With $T(x)=\tau x$ and $a=1$, $D=0$: every $d$ is a tie\footnote{\FX{62}{linearTax\_scheduleExtraCost}.}. The hypothesis $a\le1$ of the issue is not needed.
 
 \begin{example}\inreview{887}
-\footnote{\FX{67}{threeBrackets\_scheduleExtraCost\_nonpos\_iff}, \FX{72}{threeBrackets\_preference\_set}, \FX{89}{threeBrackets\_flat\_preferred}.}%
+\footnote{\FX{68}{threeBrackets\_scheduleExtraCost\_nonpos\_iff}, \FX{78}{threeBrackets\_preference\_set}, \FX{95}{threeBrackets\_flat\_preferred}.}%
 For the schedule of Example~\ref{ex:brackets} with $w=1$, $a=1$ and $\tau=3/10$,
 $D(d)=-d/10$ for $d\le2$ and $D(d)=d/10-2/5$ beyond. The schedule is weakly preferred exactly on
-$[0,4]$, with a tie at $4$;\footnote{\FX{79}{threeBrackets\_scheduleExtraCost\_four}.} $D(5)=1/10$, and
-Theorem~\ref{th:flat} then gives the flat rate strictly for every $d\ge5$.
+$[0,4]$, with a tie at $4$;\footnote{\FX{85}{threeBrackets\_scheduleExtraCost\_four}.} the flat rate is
+strictly preferred exactly for $d>4$.\footnote{\FX{74}{threeBrackets\_scheduleExtraCost\_pos\_iff}.} From $D(5)=1/10$,
+Theorem~\ref{th:flat} alone gives the strict preference for every $d\ge5$.
 \end{example}
 
 \section{Wages or distributed profit}\label{sec:wages}
