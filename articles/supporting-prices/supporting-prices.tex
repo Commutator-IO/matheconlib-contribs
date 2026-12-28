@@ -50,7 +50,7 @@
 \newcommand{\fsurl}{https://github.com/matheconlib/matheconlib/blob/2c0fe928cca80851dc8e73befcd9a3e9270e7f3c}
 \newcommand{\FS}[3]{\href{\fsurl/#1\#L#2}{\byAguiar{#3}}}
 % Converse of Pigou: fixed commit of the branch of pull request #392 (fork mycaule/matheconlib, pigou-converse).
-\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/65aa5205841268d553a7745e5dfc77f3fdf6270e}
+\newcommand{\pcurl}{https://github.com/mycaule/matheconlib/blob/079b21461a6a512fc68edc114e5567356adf78aa}
 \newcommand{\PC}[2]{\href{\pcurl/MathEconLib/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 \newcommand{\PCX}[2]{\href{\pcurl/MathEconLibExamples/Competition/Pigou.lean\#L#1}{\byHua{#2}}}
 % Weitzman: merged in pull request #398.
@@ -109,10 +109,10 @@ cap (\#382), the permit market (\#383) and finitely many caps (\#388) are merged
 \href{\mainurl/MathEconLib/Competition/Permits.lean}{\texttt{Competition/Permits.lean}},
 \href{\mainurl/MathEconLib/Competition/JointCaps.lean}{\texttt{Competition/JointCaps.lean}} and their
 examples, with \href{\mainurl/MathEconLibExamples/Competition/Weitzman.lean}{\texttt{Competition/Weitzman.lean}} among the examples, at commit \href{https://github.com/matheconlib/matheconlib/commit/08f2cc293912f31c2225812afe73a3b911433927}{\texttt{08f2cc2}} of the main branch.
-The converse of Pigou's rule is in pull request \#392, approved by two reviewers on 14 December 2026, extended by an example since and not yet
+The converse of Pigou's rule is in pull request \#392, approved by two reviewers on 14 December 2026, its examples extended since at the request of a third, and not yet
 merged, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/pigou-converse}{\texttt{mycaule/pigou-converse}},
-at commit \href{https://github.com/mycaule/matheconlib/commit/65aa5205841268d553a7745e5dfc77f3fdf6270e}{\texttt{65aa520}}.
+at commit \href{https://github.com/mycaule/matheconlib/commit/079b21461a6a512fc68edc114e5567356adf78aa}{\texttt{079b214}}.
 Weitzman's comparison (\#398) is merged and cited at the same commit. The existence
 results of Section~\ref{sec:existence} are V.\,H. Aguiar's, in pull request \#373, approved by B. Cowgill on 21 December 2026, brought up to date with the main branch since and not yet merged, at
 commit \href{https://github.com/matheconlib/matheconlib/commit/2c0fe928cca80851dc8e73befcd9a3e9270e7f3c}{\texttt{2c0fe92}}
@@ -261,7 +261,7 @@ In Lean, scalar welfare, responses and support are defined through the general n
 the scalar theorem is proved by a single application of Theorem~\ref{th:support}.
 
 \begin{theorem}[Converse of Pigou's rule\footnotemark]\label{th:converse}\inreview{392}
-\footnotetext{\PC{216}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}.}
+\footnotetext{\PC{220}{isTaxResponse\_of\_\allowbreak mem\_welfareMaximizers}.}
 Let every benefit $B_i$ be concave on $[0,\infty)$, and let $D$ have derivative $\tau$ within
 $[0,\infty)$ at $S=\sum_i e_i$. If $e$ is welfare maximizing, every firm responds to the charge
 $\tau$. No convexity of $D$ is needed.
@@ -279,7 +279,7 @@ $S+t(x-y)$ stay in $[0,\infty)$. Hence $B_i(x)-\tau x\le B_i(y)-\tau y$.
 \end{proof}
 
 With a convex damage as well, Pigou's rule and its converse give an equivalence: a profile is a
-response to the marginal damage at its own total exactly when it is welfare maximizing\footnote{\PC{246}{isTaxResponse\_derivWithin\_iff}.}. The charge is the derivative at the candidate, fixed
+response to the marginal damage at its own total exactly when it is welfare maximizing\footnote{\PC{250}{isTaxResponse\_derivWithin\_iff}.}. The charge is the derivative at the candidate, fixed
 across deviations, as in the corollary.
 
 \begin{example}[A firm at zero\footnotemark]
@@ -287,7 +287,7 @@ across deviations, as in the corollary.
 Two firms, $D(T)=T$, so the marginal damage is $1$. Firm $0$ has benefit $2x-x^2/2$ and responds
 to $\tau=1$ with $x=1$; firm $1$ has benefit $x/2$, below the charge, and responds with $0$. The
 profile $(1,0)$ is welfare maximizing, with one firm at the boundary of its menu. Both benefits
-are concave, so conversely every welfare-maximizing profile responds to the unit charge\footnote{\PCX{92}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
+are concave, so conversely every welfare-maximizing profile responds to the unit charge\footnote{\PCX{100}{twoFirmProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
 \end{example}
 
 \begin{suggested}{https://github.com/matheconlib/matheconlib/pull/359\#discussion_r4729753469}
@@ -300,33 +300,49 @@ the domain of totals.
 \end{suggested}
 
 \begin{example}[Marginal damage that varies\footnotemark]\inreview{392}
-\footnotetext{\PCX{121}{quadraticDamageProblem}.}
+\footnotetext{\PCX{129}{quadraticDamageProblem}.}
 Benefits $5x-x^2/2$ and $x-x^2/2$, damage $D(T)=T^2/2$, so the marginal damage $D'(T)=T$ depends
 on the total. The profile $(5/2,0)$ responds to the charge $\tau=5/2=D'(5/2)$ and is welfare
-maximizing\footnote{\PCX{156}{quadraticDamageProblem\_\allowbreak isTaxResponse},
-\PCX{165}{quadraticDamageProblem\_\allowbreak mem\_welfareMaximizers}.}; the converse applies at
-that rate\footnote{\PCX{173}{quadraticDamageProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
+maximizing\footnote{\PCX{164}{quadraticDamageProblem\_\allowbreak isTaxResponse},
+\PCX{173}{quadraticDamageProblem\_\allowbreak mem\_welfareMaximizers}.}; the converse applies at
+that rate\footnote{\PCX{181}{quadraticDamageProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}.
 The charge is the marginal damage at the optimum, not at some other total.
+
+The planner's problem and the firms' can also be solved separately, by completing squares. With
+$W(x,y)$ the welfare,
+\[
+\frac{25}{4}-W(x,y)=\frac12\Bigl[\bigl(x-\tfrac52\bigr)^2+y^2+\bigl(x+y-\tfrac52\bigr)^2\Bigr]+\frac32\,y,
+\]
+which is nonnegative for $y\ge 0$ and vanishes only at $(5/2,0)$, the unique
+optimum.\footnote{\PCX{206}{quadraticDamageProblem\_\allowbreak welfareMaximizers}.} At the fixed charge
+$5/2$ the two payoffs fall short of their maxima by $(x-5/2)^2/2$ and $y^2/2+3y/2$, so $(5/2,0)$ is
+also the only response.\footnote{\PCX{235}{quadraticDamageProblem\_\allowbreak setOf\_\allowbreak isTaxResponse}.}
 \end{example}
 
 \begin{example}[A kink at zero\footnotemark]\inreview{392}
-\footnotetext{\PCX{188}{kinkProblem}.}
+\footnotetext{\PCX{255}{kinkProblem}.}
 One firm with benefit $x/2$ and damage $D(T)=|T|$. Within $[0,\infty)$ the derivative of $D$ at
-$0$ is $1$, and the zero profile responds to the charge $1$.\footnote{\PCX{227}{kinkProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.} It
-does not respond to the charge $0$,\footnote{\PCX{238}{kinkProblem\_\allowbreak not\_isTaxResponse\_zero}.}
+$0$ is $1$, and the zero profile responds to the charge $1$.\footnote{\PCX{294}{kinkProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.} It
+does not respond to the charge $0$,\footnote{\PCX{305}{kinkProblem\_\allowbreak not\_isTaxResponse\_zero}.}
 which is the value Mathlib's convention gives to the ordinary derivative of $|\cdot|$ at $0$: the
 one-sided derivative in Theorem~\ref{th:converse} is the right notion.
 \end{example}
 
 \begin{example}[A capped benefit and a nonconvex damage\footnotemark]\inreview{392}
-\footnotetext{\PCX{244}{cappedProblem}.}
+\footnotetext{\PCX{311}{cappedProblem}.}
 One firm with benefit $2\min(x,1)$ and damage $D(T)=\min(T,2)$. The damage is not convex on
-$[0,\infty)$,\footnote{\PCX{254}{not\_convexOn\_\allowbreak cappedProblem\_damage}.} so Pigou's rule does not
+$[0,\infty)$,\footnote{\PCX{321}{not\_convexOn\_\allowbreak cappedProblem\_damage}.} so Pigou's rule does not
 apply, and the benefit has a kink at $1$, with slope $2$ on the left and $0$ on the right. Welfare is
-$x$ up to $1$, $2-x$ from $1$ to $2$ and $0$ from $2$ on, so $1$ is welfare maximizing by direct
-comparison.\footnote{\PCX{268}{cappedProblem\_\allowbreak mem\_welfareMaximizers}.} Theorem~\ref{th:converse}
+$x$ up to $1$, $2-x$ from $1$ to $2$ and $0$ from $2$ on, that is $\max(0,1-|x-1|)$, so $1$ is the
+only optimum, by direct
+comparison.\footnote{\PCX{357}{cappedProblem\_\allowbreak welfareMaximizers}.} Theorem~\ref{th:converse}
 still applies: $1$ is a response to the charge
-$1=D'(1)$.\footnote{\PCX{278}{cappedProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}
+$1=D'(1)$.\footnote{\PCX{408}{cappedProblem\_\allowbreak isTaxResponse\_\allowbreak of\_mem\_welfareMaximizers}.}
+Computed directly, the payoff at that charge is $1-|x-1|$, so $1$ is the only
+response.\footnote{\PCX{391}{cappedProblem\_\allowbreak setOf\_\allowbreak isTaxResponse}.} This agreement is
+particular to the example: the unit charge does not support the damage at total $1$, since at total
+$3$ the damage is $2$, below the line of slope
+$1$.\footnote{\PCX{336}{not\_supportsDamageAt\_\allowbreak cappedProblem}.}
 \end{example}
 
 \begin{example}[Weighted contributions\footnotemark]
