@@ -29,8 +29,8 @@
 \newcommand{\incrementreview}{https://github.com/matheconlib/matheconlib/pull/406\#issuecomment-7362128658}
 % Lean sources: fixed commits of the branches of pull requests #406 (taxation) and #412
 % (redistribution), fork mycaule/matheconlib.
-\newcommand{\txurl}{https://github.com/mycaule/matheconlib/blob/15d9d939931686eadc7b92fb7fed70e445562a69}
-\newcommand{\rdurl}{https://github.com/mycaule/matheconlib/blob/e258f82d6253130c031fb4d3e95582db939b220f}
+\newcommand{\txurl}{https://github.com/mycaule/matheconlib/blob/8cd11dd1388acdaf56a8ca7547b4abbb309d476e}
+\newcommand{\rdurl}{https://github.com/mycaule/matheconlib/blob/a342c7e104eb36779b95c8c575cbfedeaa5599a9}
 \newcommand{\SC}[2]{\href{\txurl/MathEconLib/Taxation/Schedule.lean\#L#1}{\byHua{#2}}}
 \newcommand{\BR}[2]{\href{\txurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
 \newcommand{\BX}[2]{\href{\txurl/MathEconLibExamples/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
@@ -38,9 +38,9 @@
 \newcommand{\DS}[2]{\href{\rdurl/MathEconLib/ForMathlib/Analysis/Convex/DoublyStochasticMatrix.lean\#L#1}{\byHua{#2}}}
 \newcommand{\RX}[2]{\href{\rdurl/MathEconLibExamples/Taxation/Redistribution.lean\#L#1}{\byHua{#2}}}
 % Follow-up pull requests #887 (flat-option), #888 (threshold-rates), #889 (wages-dividends).
-\newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/81d8d82395f0e97f31ec0bb95cb0fe0756ea5cdf}
-\newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/2543cf6124f8ed043956660f34fa78cd27cc8a9c}
-\newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/3eac6d270a48d895748a9dba33c9a15cd159811e}
+\newcommand{\flurl}{https://github.com/mycaule/matheconlib/blob/152b7db57e0681b9de988c897c293f0e5abf0772}
+\newcommand{\thurl}{https://github.com/mycaule/matheconlib/blob/c91d71a02024006790032af6a81b53f0bc947a01}
+\newcommand{\wdurl}{https://github.com/mycaule/matheconlib/blob/cdcc3bf77d198fb2b04b27a6c4bab2fefb3d9853}
 \newcommand{\FO}[2]{\href{\flurl/MathEconLib/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
 \newcommand{\FX}[2]{\href{\flurl/MathEconLibExamples/Taxation/FlatOption.lean\#L#1}{\byHua{#2}}}
 \newcommand{\TRT}[2]{\href{\thurl/MathEconLib/Taxation/Brackets.lean\#L#1}{\byHua{#2}}}
@@ -68,7 +68,7 @@
 \title{Progressive income taxes: average rates, brackets and income splitting\\[2pt]
 \large The mathematics behind matheconlib \#399 and \#401}
 \author{Michel Hua}
-\date{Draft, 28 December 2026}
+\date{Draft, 2 January 2027}
 
 \emergencystretch=3em
 \begin{document}
@@ -93,15 +93,15 @@ and dividends, with one-sided first-order conditions at the kinks (\#889).
 The Lean code of the first sections is in pull request \#406, approved by B. Cowgill on
 14 December 2026 and awaiting merge, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/taxation}{\texttt{mycaule/taxation}}, cited at
-commit \href{https://github.com/mycaule/matheconlib/commit/15d9d939931686eadc7b92fb7fed70e445562a69}{\texttt{15d9d93}}, and
+commit \href{https://github.com/mycaule/matheconlib/commit/8cd11dd1388acdaf56a8ca7547b4abbb309d476e}{\texttt{8cd11dd}}, and
 Section~\ref{sec:redistribution} in pull request \#412, stacked on it, on the branch
 \href{https://github.com/mycaule/matheconlib/tree/redistribution}{\texttt{mycaule/redistribution}},
-cited at commit \href{https://github.com/mycaule/matheconlib/commit/e258f82d6253130c031fb4d3e95582db939b220f}{\texttt{e258f82}}.
+cited at commit \href{https://github.com/mycaule/matheconlib/commit/a342c7e104eb36779b95c8c575cbfedeaa5599a9}{\texttt{a342c7e}}.
 Sections~\ref{sec:thresholds}--\ref{sec:wages} are in pull requests \#888, \#887 and \#889, each
 stacked on \#406; \#888 was approved by B. Cowgill on 21 December 2026, the other two are in review. They are cited at commits
-\href{https://github.com/mycaule/matheconlib/commit/2543cf6124f8ed043956660f34fa78cd27cc8a9c}{\texttt{2543cf6}},
-\href{https://github.com/mycaule/matheconlib/commit/81d8d82395f0e97f31ec0bb95cb0fe0756ea5cdf}{\texttt{81d8d82}} and
-\href{https://github.com/mycaule/matheconlib/commit/3eac6d270a48d895748a9dba33c9a15cd159811e}{\texttt{3eac6d2}}. Statements
+\href{https://github.com/mycaule/matheconlib/commit/c91d71a02024006790032af6a81b53f0bc947a01}{\texttt{c91d71a}},
+\href{https://github.com/mycaule/matheconlib/commit/152b7db57e0681b9de988c897c293f0e5abf0772}{\texttt{152b7db}} and
+\href{https://github.com/mycaule/matheconlib/commit/cdcc3bf77d198fb2b04b27a6c4bab2fefb3d9853}{\texttt{cdcc3bf}}. Statements
 still in review may change. Lean links are coloured by author, \textcolor{penHua}{blue} for M. Hua, and so are the
 statements. Statements whose content B. Cowgill specified in his design review of issue \#399 are
 in \textcolor{penCowgill}{purple}, with a link to the review in the margin.
@@ -342,14 +342,14 @@ The upper bound of Theorem~\ref{th:upper} keeps its weaker hypothesis and is not
 the matrices.
 
 \begin{example}\inreview{412}
-\footnote{\RX{37}{threeBrackets\_uniform}, \RX{45}{sum\_map\_permMatrix\_mulVec}, \RX{74}{threeBrackets\_mixing\_lt}.}%
+\footnote{\RX{42}{threeBrackets\_uniform}, \RX{50}{sum\_map\_permMatrix\_mulVec}, \RX{79}{threeBrackets\_mixing\_lt}.}%
 For the schedule of Example~\ref{ex:brackets}, the uniform matrix gives equal sharing. A
 permutation matrix only relabels the incomes and leaves any total unchanged. The mixing
 \[
   M=\begin{pmatrix}3/4&1/4\\1/4&3/4\end{pmatrix},
 \]
 where each taxpayer keeps three quarters of their income and passes a quarter
-to the other, is doubly stochastic and sends the incomes $0,4$ to $1,3$.\footnote{\RX{51}{mixing}; \RX{60}{mixing\_mulVec}.}
+to the other, is doubly stochastic and sends the incomes $0,4$ to $1,3$.\footnote{\RX{56}{mixing}; \RX{65}{mixing\_mulVec}.}
 The total tax falls from $4/5$ to $T(1)+T(3)=0+2/5$, the total under equal sharing at $2,2$.
 \end{example}
 
@@ -479,7 +479,7 @@ first is larger; all dividends, $w=0$, when it is smaller; every funded wage whe
 \WD{325}{ownerChoice\_flat\_of\_eq}.}. Ties are kept.
 
 \begin{example}\inreview{889}
-\footnote{\WX{60}{wagesChoice}, \WX{69}{dividendsChoice}, \WX{78}{tieChoice}.}%
+\footnote{\WX{68}{wagesChoice}, \WX{77}{dividendsChoice}, \WX{86}{tieChoice}.}%
 Take $\pi=10$, $c=1/4$, $\delta=1/5$ and $\kappa=1/2$, so $A(1-\delta)(1-\kappa)=1/2$ and the funded
 wages are $[0,8]$. A personal rate $t=2/5$ chooses $w=8$, for a net income of $24/5$ against $4$
 when all is distributed; $t=3/5$ chooses $w=0$, for $4$ against $16/5$; and $t=1/2$ makes every
@@ -487,15 +487,15 @@ $w\in[0,8]$ a choice, both corners giving $4$.
 \end{example}
 
 \begin{example}\inreview{889}
-\footnote{\WX{87}{kinkSchedule}, \WX{109}{kinkChoice\_eq}, \WX{163}{kink\_left\_condition}, \WX{169}{kink\_right\_condition}.}%
+\footnote{\WX{95}{kinkSchedule}, \WX{117}{kinkChoice\_eq}, \WX{171}{kink\_left\_condition}, \WX{177}{kink\_right\_condition}.}%
 Keep the firm and the dividend side, and tax wages by a schedule at $1/5$ up to $4$ and $3/5$
-above. Net income is $N(w)=4+\frac{3}{10}w-\frac25\max(w-4,0)$:\footnote{\WX{104}{kinkNetIncome\_eq}.} the marginal net wage is $4/5$ below the threshold and $2/5$ above,
+above. Net income is $N(w)=4+\frac{3}{10}w-\frac25\max(w-4,0)$:\footnote{\WX{112}{kinkNetIncome\_eq}.} the marginal net wage is $4/5$ below the threshold and $2/5$ above,
 on either side of the dividend side $1/2$. The only choice is the kink, $w=4$, with net income
-$26/5$ against $4$ for all dividends and $24/5$ for all wages\footnote{\WX{133}{kink\_netIncome}.}. The tax
+$26/5$ against $4$ for all dividends and $24/5$ for all wages\footnote{\WX{141}{kink\_netIncome}.}. The tax
 has no derivative there, so the equality of the differentiable case does not apply; the one-sided
 conditions of Theorem~\ref{th:wages} hold, both strictly:
 $\frac12\le1-\frac15$ from the left and $1-\frac35\le\frac12$ from the right, with the one-sided
-derivatives $1/5$ and $3/5$ of the schedule at $4$.\footnote{\WX{137}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{145}{kinkSchedule\_hasDerivWithinAt\_Ici}.}
+derivatives $1/5$ and $3/5$ of the schedule at $4$.\footnote{\WX{145}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{153}{kinkSchedule\_hasDerivWithinAt\_Ici}.}
 \end{example}
 
 \section{Further work}
