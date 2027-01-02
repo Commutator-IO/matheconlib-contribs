@@ -353,6 +353,35 @@ to the other, is doubly stochastic and sends the incomes $0,4$ to $1,3$.\footnot
 The total tax falls from $4/5$ to $T(1)+T(3)=0+2/5$, the total under equal sharing at $2,2$.
 \end{example}
 
+For the square the loss can be computed exactly, as a \href{https://github.com/matheconlib/matheconlib/pull/412\#pullrequestreview-6554352969}{review of the pull request}
+points out.
+
+\begin{proposition}\label{th:squares}\inreview{412}
+\footnote{\RX{86}{sum\_sq\_sub\_sum\_sq\_mulVec}.}%
+Let $A$ be doubly stochastic of size $n$, $x\in\R^n$ and $y=Ax$. Then
+\[
+  \sum_jx_j^2-\sum_iy_i^2=\sum_i\sum_jA_{ij}(x_j-y_i)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Expand the square in row $i$. Since $\sum_jA_{ij}x_j=y_i$ and $\sum_jA_{ij}=1$, the row gives
+$\sum_jA_{ij}x_j^2-2y_i^2+y_i^2=\sum_jA_{ij}x_j^2-y_i^2$. Summing over $i$, the first terms give
+$\sum_jx_j^2$, because the columns sum to $1$.
+\end{proof}
+
+The right side weighs how far each new income is from the old incomes it mixes, so nothing is
+lost exactly when every row mixes equal incomes only.
+
+\begin{example}\inreview{412}
+\footnote{\RX{106}{mixing\_sum\_sq\_sub}; \RX{112}{collapse}, \RX{114}{collapse\_row\_sum}, \RX{117}{collapse\_sum\_sq\_lt}.}%
+The mixing $M$ sends $0,4$ to $1,3$, and the sum of squares falls from $16$ to $10$. The identity
+gives the same loss: $\frac34\cdot1+\frac14\cdot9=3$ from each row, $6$ in all. The condition on the
+columns cannot be dropped. The matrix with both rows equal to $(1,0)$ has rows summing to $1$, but
+it gives the first income to both taxpayers: it sends $1,0$ to $1,1$ and raises the sum of squares
+from $1$ to $2$.
+\end{example}
+
 The theorem is one direction of the classical link between convex functions and majorization,
 whose full equivalence, like the Lorenz order, is left to a separate design.
 
@@ -437,7 +466,7 @@ net income is
 on the funded wages $\{w\ge0 : y\ge0\}=[0,\pi/A]$ when $A>0$.\footnote{\WD{90}{ownerNetIncome}; \WD{86}{fundedWages}, \WD{132}{fundedWages\_eq\_Icc}.} The chosen wages are the funded wages
 that maximize $N$, recorded with matheconlib's choice functions, which keep feasibility as well
 as maximization\footnote{\WD{94}{ownerChoice}, \WD{103}{mem\_ownerChoice\_iff}.}. The model is an
-adaptation of the tax-factor comparison of Miller \cite[§III]{miller}, who compares debt and
+adaptation of the tax-factor comparison of Miller \cite[\S III]{miller}, who compares debt and
 equity under corporate and personal taxes; the payroll wedge is our addition, and his financing
 and equilibrium results are not formalized.
 
@@ -496,6 +525,21 @@ has no derivative there, so the equality of the differentiable case does not app
 conditions of Theorem~\ref{th:wages} hold, both strictly:
 $\frac12\le1-\frac15$ from the left and $1-\frac35\le\frac12$ from the right, with the one-sided
 derivatives $1/5$ and $3/5$ of the schedule at $4$.\footnote{\WX{145}{kinkSchedule\_hasDerivWithinAt\_Iic}, \WX{153}{kinkSchedule\_hasDerivWithinAt\_Ici}.}
+\end{example}
+
+Progressive schedules can tie too, as in this example from a \href{https://github.com/matheconlib/matheconlib/pull/889\#pullrequestreview-6554415322}{review of the pull request}.
+
+\begin{example}\inreview{889}
+\footnote{\WX{184}{plateauPersonal}, \WX{191}{plateauCorporate}, \WX{221}{plateauChoice\_eq}.}%
+Take $\pi=8$ and $c=\delta=0$, tax wages at $1/2$ above $2$ and profit at $1/2$ above $4$, and
+nothing below. The profit $8-w$ passes its threshold at the wage $w=4$, and
+\[
+  N(w)=8-\tfrac12\bigl(\max(w-2,0)+\max(4-w,0)\bigr).
+\]
+At the wages $0,2,4,8$ the net income is $6,7,7,5$.\footnote{\WX{205}{plateauNetIncome\_eq}, \WX{215}{plateau\_netIncome}.}
+Between $2$ and $4$ both the wage and the profit are taxed at the margin at $1/2$, so moving a unit
+from one to the other changes nothing: the choice is the whole interval $[2,4]$, and a search that
+returned only the two kinks would miss the wages between them.
 \end{example}
 
 \section{Further work}
